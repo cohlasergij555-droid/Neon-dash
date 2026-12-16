@@ -385,7 +385,7 @@
       justify-content: space-between;
       width: 100%;
       max-width: 360px;
-      gap: 12px;
+      gap: 10px;
       margin-top: 12px;
     }
 
@@ -400,6 +400,19 @@
       border-radius: 12px;
       cursor: pointer;
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    }
+
+    .dash-ctrl-btn {
+      flex: 0.85;
+      background: linear-gradient(180deg, #2a1247, #120824);
+      border: 1.5px solid #c084fc;
+      color: #facc15;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 11px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.3);
     }
 
     .ctrl-btn:active {
@@ -479,9 +492,10 @@
 
   <div class="controls-bottom">
     <button type="button" class="ctrl-btn" id="leftBtn">◀</button>
+    <button type="button" class="dash-ctrl-btn" id="dashBtn">⚡</button>
     <button type="button" class="ctrl-btn" id="rightBtn">▶</button>
   </div>
-  <div class="hint-line" id="hintLine">ЛКМ або дотик по полю — постріл • Множник монет x2 кожні 5 рівнів</div>
+  <div class="hint-line" id="hintLine">ЛКМ або дотик по полю — постріл • Shift / ⚡ — ривок • Множник монет x2 кожні 5 рівнів</div>
 
   <script>
     var canvas = document.getElementById('game');
@@ -511,7 +525,8 @@
     var WORLDS = [
       { id: 'cyber',  nameUk: 'Кібер-Сітка', nameEn: 'Cyber Grid',  bgTop: '#050c1f', bgMid: '#0b1938', bgBot: '#040917', grid: 'rgba(56, 189, 248, 0.13)' },
       { id: 'plasma', nameUk: 'Плазма',      nameEn: 'Plasma Zone', bgTop: '#160929', bgMid: '#2d1147', bgBot: '#090414', grid: 'rgba(192, 132, 252, 0.16)' },
-      { id: 'solar',  nameUk: 'Сонячний',    nameEn: 'Solar Core',  bgTop: '#241206', bgMid: '#3d1e0a', bgBot: '#0d0703', grid: 'rgba(251, 146, 60, 0.16)' }
+      { id: 'solar',  nameUk: 'Сонячний',    nameEn: 'Solar Core',  bgTop: '#241206', bgMid: '#3d1e0a', bgBot: '#0d0703', grid: 'rgba(251, 146, 60, 0.16)' },
+      { id: 'void',   nameUk: 'Неон-Безодня',nameEn: 'Neon Void',   bgTop: '#041d1a', bgMid: '#093832', bgBot: '#020b0a', grid: 'rgba(45, 212, 191, 0.16)' }
     ];
 
     var unlockedWorldCount = 1;
@@ -560,7 +575,7 @@
         faceSection: 'Лице шарика (безкоштовно):',
         trailSection: 'Ефект сліду:',
         apply: 'Застосувати',
-        hint: 'ЛКМ або дотик по полю — постріл • Множник монет x2 кожні 5 рівнів',
+        hint: 'ЛКМ або дотик по полю — постріл • Shift / ⚡ — ривок • Множник монет x2 кожні 5 рівнів',
         freeShort: 'Безкошт.',
         freeFull: 'Безкоштовно',
         owned: 'Куплено',
@@ -570,6 +585,8 @@
         boss2: 'КІБЕР-ЯДРО',
         multText: 'МНОЖНИК x',
         coinsGainText: ' МОНЕТ!',
+        dashText: 'РИВОК!',
+        questRewardText: 'ЗАВДАННЯ +25 МОНЕТ!',
         worldUnlockedText: 'НОВИЙ СВІТ ВІДКРИТО!',
         need1000BossText: '1000 ОЧОК + БОС ДЛЯ НОВОГО СВІТУ',
         badgeMult: '🪙 Множник x',
@@ -577,8 +594,10 @@
         badgeShield: '🛡️ Щит',
         badgeMagnet: '🧲 Магніт ',
         badgeX2: '✨ X2 ',
+        badgeTriple: '🔱 3X ',
         badgeSlow: '⏳ Сповільнення ',
         badgeCombo: '🔥 Комбо x',
+        badgeQuest: '🎯 Квест ',
         secUnit: 'с',
         colors: {
           blue: 'Синій', red: 'Червоний', white: 'Білий', black: 'Чорний', green: 'Зелений',
@@ -624,7 +643,7 @@
         faceSection: 'Ball face (free):',
         trailSection: 'Trail effect:',
         apply: 'Apply',
-        hint: 'Left click or tap canvas to shoot • Coin multiplier x2 every 5 levels',
+        hint: 'Left click or tap canvas to shoot • Shift / ⚡ — dash • Coin multiplier x2 every 5 levels',
         freeShort: 'Free',
         freeFull: 'Free',
         owned: 'Owned',
@@ -634,6 +653,8 @@
         boss2: 'CYBER CORE',
         multText: 'MULTIPLIER x',
         coinsGainText: ' COINS!',
+        dashText: 'DASH!',
+        questRewardText: 'QUEST +25 COINS!',
         worldUnlockedText: 'NEW WORLD UNLOCKED!',
         need1000BossText: '1000 PTS + BOSS FOR NEXT WORLD',
         badgeMult: '🪙 Multiplier x',
@@ -641,8 +662,10 @@
         badgeShield: '🛡️ Shield',
         badgeMagnet: '🧲 Magnet ',
         badgeX2: '✨ X2 ',
+        badgeTriple: '🔱 3X ',
         badgeSlow: '⏳ Slow ',
         badgeCombo: '🔥 Combo x',
+        badgeQuest: '🎯 Quest ',
         secUnit: 's',
         colors: {
           blue: 'Blue', red: 'Red', white: 'White', black: 'Black', green: 'Green',
@@ -1135,6 +1158,10 @@
     var flashAlpha = 0;
     var flashColor = '#38bdf8';
 
+    var questTarget = 15;
+    var questProgress = 0;
+    var questDone = false;
+
     var spawnedBoss500 = false;
     var spawnedBoss1000 = false;
     var boss = null;
@@ -1163,7 +1190,11 @@
       shield: false,
       magnet: 0,
       x2: 0,
-      slow: 0
+      triple: 0,
+      slow: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
+      dashDir: 1
     };
 
     var blocks = [];
@@ -1172,6 +1203,33 @@
     var sparks = [];
     var shockwaves = [];
     var keys = { left: false, right: false };
+
+    function triggerDash() {
+      if (!isRunning || isPaused) return;
+      if (player.dashCooldown > 0 || player.dashTimer > 0) return;
+      var dir = keys.left ? -1 : (keys.right ? 1 : (player.x < canvas.width / 2 ? 1 : -1));
+      player.dashDir = dir;
+      player.dashTimer = 9;
+      player.dashCooldown = 55;
+      addSparks(player.x, player.y, '#c084fc', 16);
+      addFloatingText(player.x, player.y - 24, t('dashText'), '#c084fc');
+      beep(960, 'triangle', 0.09);
+    }
+
+    function checkQuestProgress() {
+      if (questDone) return;
+      questProgress++;
+      if (questProgress >= questTarget) {
+        questDone = true;
+        var qReward = 25 * getLevelMultiplier(level);
+        runCoins += qReward;
+        totalCoins += qReward;
+        saveCoins();
+        addSparks(player.x, player.y, '#4ade80', 22);
+        addFloatingText(player.x, player.y - 36, t('questRewardText'), '#4ade80');
+        beep(980, 'triangle', 0.22);
+      }
+    }
 
     function addSparks(x, y, color, count) {
       for (var i = 0; i < count; i++) {
@@ -1237,13 +1295,14 @@
       if (shootCooldown > 0) return;
       shootCooldown = 11;
       var theme = getBallTheme();
-      bullets.push({
-        x: player.x,
-        y: player.y - player.r - 4,
-        r: 5.5,
-        vy: -9.5,
-        color: player.x2 > 0 ? '#facc15' : (theme.rgb ? getRgbHex(0) : (theme.rim || theme.main))
-      });
+      var bCol = player.x2 > 0 ? '#facc15' : (theme.rgb ? getRgbHex(0) : (theme.rim || theme.main));
+      if (player.triple > 0) {
+        bullets.push({ x: player.x, y: player.y - player.r - 4, r: 5.5, vy: -9.5, vx: 0, color: bCol });
+        bullets.push({ x: player.x - 10, y: player.y - player.r - 2, r: 5, vy: -9.2, vx: -1.4, color: bCol });
+        bullets.push({ x: player.x + 10, y: player.y - player.r - 2, r: 5, vy: -9.2, vx: 1.4, color: bCol });
+      } else {
+        bullets.push({ x: player.x, y: player.y - player.r - 4, r: 5.5, vy: -9.5, vx: 0, color: bCol });
+      }
       beep(740, 'triangle', 0.06);
     }
 
@@ -1277,6 +1336,8 @@
       combo = 0;
       shake = 0;
       flashAlpha = 0;
+      questProgress = 0;
+      questDone = false;
       spawnedBoss500 = false;
       spawnedBoss1000 = false;
       boss = null;
@@ -1296,7 +1357,10 @@
       player.shield = false;
       player.magnet = 0;
       player.x2 = 0;
+      player.triple = 0;
       player.slow = 0;
+      player.dashTimer = 0;
+      player.dashCooldown = 0;
 
       coinsText.textContent = totalCoins;
       levelText.textContent = '1';
@@ -1394,10 +1458,16 @@
       if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - 0.02);
       if (player.magnet > 0) player.magnet--;
       if (player.x2 > 0) player.x2--;
+      if (player.triple > 0) player.triple--;
       if (player.slow > 0) player.slow--;
-
-      if (keys.left) player.x -= player.speed;
-      if (keys.right) player.x += player.speed;
+      if (player.dashCooldown > 0) player.dashCooldown--;
+      if (player.dashTimer > 0) {
+        player.dashTimer--;
+        player.x += player.dashDir * 15.5;
+      } else {
+        if (keys.left) player.x -= player.speed;
+        if (keys.right) player.x += player.speed;
+      }
       if (player.x < player.r + 4) player.x = player.r + 4;
       if (player.x > canvas.width - player.r - 4) player.x = canvas.width - player.r - 4;
 
@@ -1438,7 +1508,7 @@
       }
 
       if (frame > 0 && frame % 380 === 0) {
-        var types = ['shield', 'magnet', 'x2', 'slow'];
+        var types = ['shield', 'magnet', 'x2', 'triple', 'slow'];
         powerups.push({
           x: 24 + Math.random() * (canvas.width - 48),
           y: -16,
@@ -1454,6 +1524,7 @@
       for (var bIdx = bullets.length - 1; bIdx >= 0; bIdx--) {
         var bl = bullets[bIdx];
         bl.y += bl.vy;
+        bl.x += bl.vx || 0;
 
         var hitSomething = false;
 
@@ -1473,6 +1544,7 @@
               totalCoins += bossReward;
               score += 120;
               saveCoins();
+              checkQuestProgress();
               shake = 16;
               flashColor = '#facc15';
               flashAlpha = 0.32;
@@ -1502,6 +1574,7 @@
               hitSomething = true;
               addSparks(bl.x, bl.y, '#fb7185', 12);
               blocks.splice(blkIdx, 1);
+              checkQuestProgress();
               break;
             }
           }
@@ -1538,7 +1611,7 @@
 
         var pdBossX = player.x - boss.x;
         var pdBossY = player.y - boss.y;
-        if (Math.sqrt(pdBossX * pdBossX + pdBossY * pdBossY) < player.r + boss.r - 3) {
+        if (player.dashTimer <= 0 && Math.sqrt(pdBossX * pdBossX + pdBossY * pdBossY) < player.r + boss.r - 3) {
           if (player.shield) {
             player.shield = false;
             shake = 10;
@@ -1559,7 +1632,7 @@
 
         var esDx = player.x - es.x;
         var esDy = player.y - es.y;
-        if (Math.sqrt(esDx * esDx + esDy * esDy) < player.r + es.r - 2) {
+        if (player.dashTimer <= 0 && Math.sqrt(esDx * esDx + esDy * esDy) < player.r + es.r - 2) {
           if (player.shield) {
             player.shield = false;
             shake = 8;
@@ -1593,7 +1666,7 @@
         var dx = player.x - cx;
         var dy = player.y - cy;
 
-        if (dx * dx + dy * dy < (player.r - 2) * (player.r - 2)) {
+        if (player.dashTimer <= 0 && dx * dx + dy * dy < (player.r - 2) * (player.r - 2)) {
           if (player.shield) {
             player.shield = false;
             shake = 8;
@@ -1638,6 +1711,7 @@
           totalCoins += addCoins;
           score += 5 * bonusMult + Math.min(combo, 10);
           saveCoins();
+          checkQuestProgress();
           addSparks(c.x, c.y, '#facc15', 14);
           beep(880 + Math.min(combo * 25, 300), 'sine', 0.08);
           coinList.splice(j, 1);
@@ -1659,8 +1733,9 @@
           if (p.type === 'shield') player.shield = true;
           if (p.type === 'magnet') player.magnet = 420;
           if (p.type === 'x2') player.x2 = 420;
+          if (p.type === 'triple') player.triple = 360;
           if (p.type === 'slow') player.slow = 360;
-          flashColor = p.type === 'shield' ? '#38bdf8' : p.type === 'magnet' ? '#c084fc' : p.type === 'slow' ? '#2dd4bf' : '#facc15';
+          flashColor = p.type === 'shield' ? '#38bdf8' : p.type === 'magnet' ? '#c084fc' : p.type === 'triple' ? '#f472b6' : p.type === 'slow' ? '#2dd4bf' : '#facc15';
           flashAlpha = 0.2;
           addSparks(p.x, p.y, flashColor, 20);
           beep(620, 'triangle', 0.18);
@@ -1701,8 +1776,10 @@
       if (player.shield) html += '<span class="badge" style="color:#38bdf8">' + t('badgeShield') + '</span>';
       if (player.magnet > 0) html += '<span class="badge" style="color:#c084fc">' + t('badgeMagnet') + (player.magnet / 60).toFixed(1) + sec + '</span>';
       if (player.x2 > 0) html += '<span class="badge" style="color:#facc15">' + t('badgeX2') + (player.x2 / 60).toFixed(1) + sec + '</span>';
+      if (player.triple > 0) html += '<span class="badge" style="color:#f472b6">' + t('badgeTriple') + (player.triple / 60).toFixed(1) + sec + '</span>';
       if (player.slow > 0) html += '<span class="badge" style="color:#2dd4bf">' + t('badgeSlow') + (player.slow / 60).toFixed(1) + sec + '</span>';
       if (combo >= 3) html += '<span class="badge" style="color:#4ade80">' + t('badgeCombo') + combo + '</span>';
+      if (!questDone) html += '<span class="badge" style="color:#86efac">' + t('badgeQuest') + questProgress + '/' + questTarget + '</span>';
       badges.innerHTML = html;
     }
 
@@ -2039,8 +2116,8 @@
       }
 
       ctx.save();
-      ctx.shadowBlur = 24;
-      ctx.shadowColor = player.x2 > 0 ? 'rgba(250, 204, 21, 0.95)' : theme.glow;
+      ctx.shadowBlur = player.dashTimer > 0 ? 32 : 24;
+      ctx.shadowColor = player.dashTimer > 0 ? '#c084fc' : (player.x2 > 0 ? 'rgba(250, 204, 21, 0.95)' : theme.glow);
       var pGrad = ctx.createRadialGradient(player.x - 5, player.y - 6, 2, player.x, player.y, player.r);
       pGrad.addColorStop(0, player.x2 > 0 ? '#fef08a' : theme.top);
       pGrad.addColorStop(0.45, player.x2 > 0 ? '#facc15' : theme.main);
@@ -2144,8 +2221,8 @@
 
       for (var k = 0; k < powerups.length; k++) {
         var p = powerups[k];
-        var col = p.type === 'shield' ? '#38bdf8' : p.type === 'magnet' ? '#c084fc' : p.type === 'slow' ? '#2dd4bf' : '#facc15';
-        var txt = p.type === 'shield' ? 'S' : p.type === 'magnet' ? 'M' : p.type === 'slow' ? 'T' : '2X';
+        var col = p.type === 'shield' ? '#38bdf8' : p.type === 'magnet' ? '#c084fc' : p.type === 'triple' ? '#f472b6' : p.type === 'slow' ? '#2dd4bf' : '#facc15';
+        var txt = p.type === 'shield' ? 'S' : p.type === 'magnet' ? 'M' : p.type === 'triple' ? '3X' : p.type === 'slow' ? 'T' : '2X';
         ctx.save();
         ctx.shadowBlur = 16;
         ctx.shadowColor = col;
@@ -2233,6 +2310,7 @@
     window.addEventListener('keydown', function(e) {
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') keys.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') keys.right = true;
+      if (e.key === 'Shift') triggerDash();
       if ((e.key === 'p' || e.key === 'P' || e.key === 'з' || e.key === 'З' || e.key === 'Escape') && isRunning && !shopOverlay.classList.contains('show')) {
         togglePause();
       }
@@ -2248,6 +2326,7 @@
 
     var leftBtn = document.getElementById('leftBtn');
     var rightBtn = document.getElementById('rightBtn');
+    var dashBtn = document.getElementById('dashBtn');
 
     leftBtn.onmousedown = function() { keys.left = true; };
     leftBtn.onmouseup = function() { keys.left = false; };
@@ -2260,6 +2339,9 @@
     rightBtn.onmouseleave = function() { keys.right = false; };
     rightBtn.ontouchstart = function(e) { e.preventDefault(); keys.right = true; };
     rightBtn.ontouchend = function() { keys.right = false; };
+
+    dashBtn.onclick = function() { triggerDash(); };
+    dashBtn.ontouchstart = function(e) { e.preventDefault(); triggerDash(); };
 
     var pointerActive = false;
     var pointerMoved = false;
