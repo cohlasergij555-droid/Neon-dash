@@ -1026,20 +1026,22 @@
       }
     } catch (e) {}
 
-    // --- ACCOUNT SYSTEM ---
     var accountsStore = {};
     var currentAccountNick = null;
-    var authMode = 'login'; // 'login' or 'register'
-    var codeBoxMode = 'export'; // 'export' or 'import'
+    var authMode = 'login';
+    var codeBoxMode = 'export';
 
     function encodeAccountPayload(obj) {
       var jsonStr = JSON.stringify(obj);
-      var bytes = new TextEncoder().encode(jsonStr);
-      var bin = '';
-      for (var i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
+      if (typeof TextEncoder !== 'undefined') {
+        var bytes = new TextEncoder().encode(jsonStr);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       }
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return btoa(unescape(encodeURIComponent(jsonStr))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
     function decodeAccountPayload(codeStr) {
@@ -1048,12 +1050,14 @@
       var b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
       while (b64.length % 4 !== 0) b64 += '=';
       var bin = atob(b64);
-      var bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) {
-        bytes[i] = bin.charCodeAt(i);
+      if (typeof TextDecoder !== 'undefined') {
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return JSON.parse(new TextDecoder().decode(bytes));
       }
-      var jsonStr = new TextDecoder().decode(bytes);
-      return JSON.parse(jsonStr);
+      return JSON.parse(decodeURIComponent(escape(bin)));
     }
 
     function loadAccountsStore() {
@@ -1102,7 +1106,7 @@
       persistAccountsStore();
     }
 
-    function applyProfileSnapshot(snap) {
+    function applyProfileSnapshot(snap, shouldRedraw) {
       if (!snap || typeof snap !== 'object') return;
       bestScore = parseInt(snap.bestScore || 0, 10) || 0;
       totalCoins = parseInt(snap.totalCoins || 0, 10) || 0;
@@ -1149,11 +1153,13 @@
         localStorage.setItem('neon_dash_trail', activeTrail);
       } catch (e) {}
 
-      renderWorldRow();
-      renderColorGrid();
-      renderFaceGrid();
-      renderTrailGrid();
-      draw();
+      if (shouldRedraw && typeof renderWorldRow === 'function') {
+        renderWorldRow();
+        renderColorGrid();
+        renderFaceGrid();
+        renderTrailGrid();
+        draw();
+      }
     }
 
     function updateAuthUI() {
@@ -1270,7 +1276,7 @@
         }
         currentAccountNick = nick;
         persistAccountsStore();
-        applyProfileSnapshot(foundAcc.data);
+        applyProfileSnapshot(foundAcc.data, true);
         updateAuthUI();
         authOkText.textContent = t('okLoggedIn');
         beep(820, 'triangle', 0.16);
@@ -1351,7 +1357,7 @@
         };
         currentAccountNick = importedNick;
         persistAccountsStore();
-        applyProfileSnapshot(parsed.data);
+        applyProfileSnapshot(parsed.data, true);
         updateAuthUI();
         authCodeBox.classList.remove('show');
         authOkText.textContent = t('okImported');
@@ -1364,7 +1370,7 @@
 
     loadAccountsStore();
     if (currentAccountNick && accountsStore[currentAccountNick] && accountsStore[currentAccountNick].data) {
-      applyProfileSnapshot(accountsStore[currentAccountNick].data);
+      applyProfileSnapshot(accountsStore[currentAccountNick].data, false);
     }
 
     function saveWorldState() {
@@ -1588,6 +1594,65 @@
       }
     }
 
+    var isRunning = false;
+    var isPaused = false;
+    var animFrame = null;
+    var frame = 0;
+    var score = 0;
+    var runCoins = 0;
+    var level = 1;
+    var combo = 0;
+    var shake = 0;
+    var gridY = 0;
+    var flashAlpha = 0;
+    var flashColor = '#38bdf8';
+
+    var questTarget = 15;
+    var questProgress = 0;
+    var questDone = false;
+
+    var spawnedBoss500 = false;
+    var spawnedBoss1000 = false;
+    var boss = null;
+    var bullets = [];
+    var enemyShots = [];
+    var floatingTexts = [];
+    var shootCooldown = 0;
+
+    var bgStars = [];
+    for (var s = 0; s < 44; s++) {
+      bgStars.push({
+        x: Math.random() * 360,
+        y: Math.random() * 520,
+        size: 1 + Math.random() * 2.1,
+        speed: 0.45 + Math.random() * 1.2,
+        alpha: 0.16 + Math.random() * 0.55
+      });
+    }
+
+    var player = {
+      x: 180,
+      y: 468,
+      r: 16,
+      speed: 6.6,
+      trail: [],
+      shield: false,
+      magnet: 0,
+      x2: 0,
+      triple: 0,
+      slow: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
+      dashDir: 1
+    };
+
+    var blocks = [];
+    var coinList = [];
+    var powerups = [];
+    var sparks = [];
+    var shockwaves = [];
+    var keys = { left: false, right: false };
+
     function applyLanguage(lang) {
       currentLang = lang === 'en' ? 'en' : 'uk';
       document.documentElement.lang = currentLang;
@@ -1746,65 +1811,6 @@
       });
     }
 
-    var isRunning = false;
-    var isPaused = false;
-    var animFrame = null;
-    var frame = 0;
-    var score = 0;
-    var runCoins = 0;
-    var level = 1;
-    var combo = 0;
-    var shake = 0;
-    var gridY = 0;
-    var flashAlpha = 0;
-    var flashColor = '#38bdf8';
-
-    var questTarget = 15;
-    var questProgress = 0;
-    var questDone = false;
-
-    var spawnedBoss500 = false;
-    var spawnedBoss1000 = false;
-    var boss = null;
-    var bullets = [];
-    var enemyShots = [];
-    var floatingTexts = [];
-    var shootCooldown = 0;
-
-    var bgStars = [];
-    for (var s = 0; s < 44; s++) {
-      bgStars.push({
-        x: Math.random() * 360,
-        y: Math.random() * 520,
-        size: 1 + Math.random() * 2.1,
-        speed: 0.45 + Math.random() * 1.2,
-        alpha: 0.16 + Math.random() * 0.55
-      });
-    }
-
-    var player = {
-      x: 180,
-      y: 468,
-      r: 16,
-      speed: 6.6,
-      trail: [],
-      shield: false,
-      magnet: 0,
-      x2: 0,
-      triple: 0,
-      slow: 0,
-      dashTimer: 0,
-      dashCooldown: 0,
-      dashDir: 1
-    };
-
-    var blocks = [];
-    var coinList = [];
-    var powerups = [];
-    var sparks = [];
-    var shockwaves = [];
-    var keys = { left: false, right: false };
-
     function triggerDash() {
       if (!isRunning || isPaused) return;
       if (player.dashCooldown > 0 || player.dashTimer > 0) return;
@@ -1954,6 +1960,7 @@
       shockwaves = [];
 
       player.x = 180;
+      player.y = 468;
       player.trail = [];
       player.shield = false;
       player.magnet = 0;
@@ -1972,10 +1979,13 @@
       authOverlay.classList.remove('show');
 
       beep(460, 'triangle', 0.12);
+      draw();
       animFrame = requestAnimationFrame(loop);
     }
 
-    startBtn.addEventListener('click', startNeonGame);
+    startBtn.addEventListener('click', function() {
+      startNeonGame();
+    });
 
     shopBtn.addEventListener('click', function() {
       if (isRunning && !isPaused) togglePause();
@@ -2919,6 +2929,7 @@
         togglePause();
       }
       if ((e.key === ' ' || e.key === 'Enter') && !isRunning && !shopOverlay.classList.contains('show') && !pauseOverlay.classList.contains('show')) {
+        e.preventDefault();
         startNeonGame();
       }
     });
