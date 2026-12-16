@@ -89,6 +89,39 @@
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
     }
 
+    .world-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 360px;
+    }
+
+    .world-btn {
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .world-btn.locked {
+      opacity: 0.6;
+      border-style: dashed;
+    }
+
+    .world-btn.active {
+      background: linear-gradient(135deg, #7e22ce, #2563eb);
+      color: #fff;
+      border-color: #d8b4fe;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
+    }
+
     .diff-row {
       display: flex;
       gap: 8px;
@@ -397,6 +430,8 @@
     <button type="button" class="icon-btn" id="soundBtn" title="Звук і музика">🔊</button>
   </div>
 
+  <div class="world-row" id="worldRow"></div>
+
   <div class="diff-row">
     <button type="button" class="diff-btn" data-diff="easy" id="diffEasyBtn">Легко</button>
     <button type="button" class="diff-btn active" data-diff="normal" id="diffNormalBtn">Норм</button>
@@ -471,6 +506,29 @@
     var faceGrid = document.getElementById('faceGrid');
     var trailGrid = document.getElementById('trailGrid');
     var applyShopBtn = document.getElementById('applyShopBtn');
+    var worldRow = document.getElementById('worldRow');
+
+    var WORLDS = [
+      { id: 'cyber',  nameUk: 'Кібер-Сітка', nameEn: 'Cyber Grid',  bgTop: '#050c1f', bgMid: '#0b1938', bgBot: '#040917', grid: 'rgba(56, 189, 248, 0.13)' },
+      { id: 'plasma', nameUk: 'Плазма',      nameEn: 'Plasma Zone', bgTop: '#160929', bgMid: '#2d1147', bgBot: '#090414', grid: 'rgba(192, 132, 252, 0.16)' },
+      { id: 'solar',  nameUk: 'Сонячний',    nameEn: 'Solar Core',  bgTop: '#241206', bgMid: '#3d1e0a', bgBot: '#0d0703', grid: 'rgba(251, 146, 60, 0.16)' }
+    ];
+
+    var unlockedWorldCount = 1;
+    var currentWorldIndex = 0;
+    try {
+      var savedUnlocked = parseInt(localStorage.getItem('neon_dash_unlocked_worlds') || '1', 10);
+      if (savedUnlocked >= 1 && savedUnlocked <= WORLDS.length) unlockedWorldCount = savedUnlocked;
+      var savedWorldIdx = parseInt(localStorage.getItem('neon_dash_world_idx') || '0', 10);
+      if (savedWorldIdx >= 0 && savedWorldIdx < unlockedWorldCount) currentWorldIndex = savedWorldIdx;
+    } catch (e) {}
+
+    function saveWorldState() {
+      try {
+        localStorage.setItem('neon_dash_unlocked_worlds', String(unlockedWorldCount));
+        localStorage.setItem('neon_dash_world_idx', String(currentWorldIndex));
+      } catch (e) {}
+    }
 
     var I18N_TEXT = {
       uk: {
@@ -512,6 +570,8 @@
         boss2: 'КІБЕР-ЯДРО',
         multText: 'МНОЖНИК x',
         coinsGainText: ' МОНЕТ!',
+        worldUnlockedText: 'НОВИЙ СВІТ ВІДКРИТО!',
+        need1000BossText: '1000 ОЧОК + БОС ДЛЯ НОВОГО СВІТУ',
         badgeMult: '🪙 Множник x',
         badgeBoss: '👾 Бос ',
         badgeShield: '🛡️ Щит',
@@ -522,6 +582,7 @@
         secUnit: 'с',
         colors: {
           blue: 'Синій', red: 'Червоний', white: 'Білий', black: 'Чорний', green: 'Зелений',
+          mint: 'М’ятний', coral: 'Кораловий', lime: 'Лаймовий', indigo: 'Індиго',
           pink: 'Рожевий', purple: 'Фіолетовий', cyan: 'Бірюзовий', orange: 'Помаранч',
           rgb: 'RGB', gold: 'Золотий'
         },
@@ -529,7 +590,9 @@
           happy: 'Веселий', angry: 'Злий', sulky: 'Ображений', surprised: 'Здивований', cool: 'Крутий'
         },
         trails: {
-          glow: 'Світловий', rings: 'Кільця', none: 'Без сліду', spark: 'Іскри', dash: 'Пунктир', snake: 'Змія'
+          glow: 'Світловий', rings: 'Кільця', none: 'Без сліду',
+          wave: 'Хвиля', neonline: 'Неон-лінія',
+          spark: 'Іскри', dash: 'Пунктир', snake: 'Змія'
         }
       },
       en: {
@@ -571,6 +634,8 @@
         boss2: 'CYBER CORE',
         multText: 'MULTIPLIER x',
         coinsGainText: ' COINS!',
+        worldUnlockedText: 'NEW WORLD UNLOCKED!',
+        need1000BossText: '1000 PTS + BOSS FOR NEXT WORLD',
         badgeMult: '🪙 Multiplier x',
         badgeBoss: '👾 Boss ',
         badgeShield: '🛡️ Shield',
@@ -581,6 +646,7 @@
         secUnit: 's',
         colors: {
           blue: 'Blue', red: 'Red', white: 'White', black: 'Black', green: 'Green',
+          mint: 'Mint', coral: 'Coral', lime: 'Lime', indigo: 'Indigo',
           pink: 'Pink', purple: 'Purple', cyan: 'Cyan', orange: 'Orange',
           rgb: 'RGB', gold: 'Gold'
         },
@@ -588,7 +654,9 @@
           happy: 'Happy', angry: 'Angry', sulky: 'Sulky', surprised: 'Surprised', cool: 'Cool'
         },
         trails: {
-          glow: 'Glow', rings: 'Rings', none: 'No Trail', spark: 'Sparks', dash: 'Dashed', snake: 'Snake'
+          glow: 'Glow', rings: 'Rings', none: 'No Trail',
+          wave: 'Wave', neonline: 'Neon Line',
+          spark: 'Sparks', dash: 'Dashed', snake: 'Snake'
         }
       }
     };
@@ -632,6 +700,10 @@
       { id: 'white',  name: 'Білий',     price: 0,   top: '#ffffff', main: '#f1f5f9', dark: '#cbd5e1', glow: 'rgba(255, 255, 255, 0.95)', face: '#050a15', rim: null,      rgb: false },
       { id: 'black',  name: 'Чорний',    price: 0,   top: '#475569', main: '#0f172a', dark: '#020617', glow: 'rgba(148, 163, 184, 0.9)',  face: '#f8fafc', rim: '#94a3b8', rgb: false },
       { id: 'green',  name: 'Зелений',   price: 0,   top: '#dcfce7', main: '#22c55e', dark: '#15803d', glow: 'rgba(34, 197, 94, 0.95)',   face: '#050a15', rim: null,      rgb: false },
+      { id: 'mint',   name: 'М’ятний',   price: 50,  top: '#d1fae5', main: '#10b981', dark: '#047857', glow: 'rgba(16, 185, 129, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'coral',  name: 'Кораловий', price: 50,  top: '#ffe4e6', main: '#fb7185', dark: '#e11d48', glow: 'rgba(251, 113, 133, 0.95)', face: '#050a15', rim: null,      rgb: false },
+      { id: 'lime',   name: 'Лаймовий',  price: 50,  top: '#ecfccb', main: '#84cc16', dark: '#4d7c0f', glow: 'rgba(132, 204, 22, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'indigo', name: 'Індиго',    price: 50,  top: '#e0e7ff', main: '#6366f1', dark: '#4338ca', glow: 'rgba(99, 102, 241, 0.95)',  face: '#050a15', rim: null,      rgb: false },
       { id: 'pink',   name: 'Рожевий',   price: 50,  top: '#fce7f3', main: '#ec4899', dark: '#be185d', glow: 'rgba(236, 72, 153, 0.95)',  face: '#050a15', rim: null,      rgb: false },
       { id: 'purple', name: 'Фіолетовий',price: 50,  top: '#f3e8ff', main: '#a855f7', dark: '#7e22ce', glow: 'rgba(168, 85, 247, 0.95)',  face: '#050a15', rim: null,      rgb: false },
       { id: 'cyan',   name: 'Бірюзовий', price: 50,  top: '#ccfbf1', main: '#14b8a6', dark: '#0f766e', glow: 'rgba(20, 184, 166, 0.95)',  face: '#050a15', rim: null,      rgb: false },
@@ -649,12 +721,14 @@
     ];
 
     var TRAIL_EFFECTS = [
-      { id: 'glow',  name: 'Світловий', price: 0   },
-      { id: 'rings', name: 'Кільця',    price: 0   },
-      { id: 'none',  name: 'Без сліду', price: 0   },
-      { id: 'spark', name: 'Іскри',     price: 50  },
-      { id: 'dash',  name: 'Пунктир',   price: 50  },
-      { id: 'snake', name: 'Змія',      price: 100 }
+      { id: 'glow',     name: 'Світловий', price: 0   },
+      { id: 'rings',    name: 'Кільця',    price: 0   },
+      { id: 'none',     name: 'Без сліду', price: 0   },
+      { id: 'wave',     name: 'Хвиля',     price: 50  },
+      { id: 'neonline', name: 'Неон-лінія',price: 50  },
+      { id: 'spark',    name: 'Іскри',     price: 50  },
+      { id: 'dash',     name: 'Пунктир',   price: 50  },
+      { id: 'snake',    name: 'Змія',      price: 100 }
     ];
 
     var ownedColors = { blue: true, red: true, white: true, black: true, green: true };
@@ -746,6 +820,35 @@
 
     function getTrailLabel(id, fallback) {
       return (I18N_TEXT[currentLang].trails && I18N_TEXT[currentLang].trails[id]) || fallback;
+    }
+
+    function renderWorldRow() {
+      worldRow.innerHTML = '';
+      for (var w = 0; w < WORLDS.length; w++) {
+        (function(idx) {
+          var worldObj = WORLDS[idx];
+          var unlocked = idx < unlockedWorldCount;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          var label = currentLang === 'en' ? worldObj.nameEn : worldObj.nameUk;
+          btn.className = 'world-btn' + (idx === currentWorldIndex ? ' active' : '') + (!unlocked ? ' locked' : '');
+          btn.textContent = unlocked ? label : ('🔒 ' + label);
+          btn.addEventListener('click', function() {
+            if (unlocked) {
+              currentWorldIndex = idx;
+              saveWorldState();
+              renderWorldRow();
+              beep(600, 'sine', 0.07);
+              draw();
+            } else {
+              beep(200, 'sawtooth', 0.12);
+              addFloatingText(canvas.width / 2, canvas.height / 2, t('need1000BossText'), '#facc15');
+              draw();
+            }
+          });
+          worldRow.appendChild(btn);
+        })(w);
+      }
     }
 
     function renderFaceGrid() {
@@ -916,6 +1019,7 @@
         localStorage.setItem('neon_dash_lang', currentLang);
       } catch (e) {}
 
+      renderWorldRow();
       renderColorGrid();
       renderFaceGrid();
       renderTrailGrid();
@@ -1302,7 +1406,8 @@
       while (player.trail.length > maxTrailLen) player.trail.shift();
 
       var slowFactor = player.slow > 0 ? 0.62 : 1;
-      var speed = (cfg.speed + (level - 1) * 0.42) * slowFactor;
+      var worldSpeedBonus = currentWorldIndex * 0.25;
+      var speed = (cfg.speed + worldSpeedBonus + (level - 1) * 0.42) * slowFactor;
       var rate = Math.max(20, Math.round(cfg.rate - (level - 1) * 2));
       gridY = (gridY + speed * 0.6) % 30;
 
@@ -1375,6 +1480,14 @@
               addSparks(boss.x, boss.y, boss.core, 24);
               addFloatingText(boss.x, boss.y, '+' + bossReward + t('coinsGainText'), '#facc15');
               beep(920, 'triangle', 0.25);
+
+              if (score >= 1000 && unlockedWorldCount < WORLDS.length && currentWorldIndex + 1 === unlockedWorldCount) {
+                unlockedWorldCount++;
+                saveWorldState();
+                renderWorldRow();
+                addFloatingText(canvas.width / 2, boss.y + 28, t('worldUnlockedText'), '#4ade80');
+              }
+
               boss = null;
               enemyShots = [];
             }
@@ -1679,10 +1792,11 @@
         ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
       }
 
+      var worldTheme = WORLDS[currentWorldIndex] || WORLDS[0];
       var bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      bgGrad.addColorStop(0, boss ? '#160929' : '#050c1f');
-      bgGrad.addColorStop(0.5, player.slow > 0 ? '#072636' : '#0b1938');
-      bgGrad.addColorStop(1, '#040917');
+      bgGrad.addColorStop(0, boss ? '#160929' : worldTheme.bgTop);
+      bgGrad.addColorStop(0.5, player.slow > 0 ? '#072636' : worldTheme.bgMid);
+      bgGrad.addColorStop(1, worldTheme.bgBot);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1692,7 +1806,7 @@
         ctx.fillRect(st.x, st.y, st.size, st.size);
       }
 
-      ctx.strokeStyle = player.slow > 0 ? 'rgba(45, 212, 191, 0.16)' : 'rgba(56, 189, 248, 0.13)';
+      ctx.strokeStyle = player.slow > 0 ? 'rgba(45, 212, 191, 0.16)' : worldTheme.grid;
       ctx.lineWidth = 1;
       for (var x = 0; x <= canvas.width; x += 30) {
         ctx.beginPath();
@@ -1838,6 +1952,35 @@
           ctx.globalAlpha = 0.35 + snRatio * 0.55;
           ctx.stroke();
         }
+        ctx.restore();
+      } else if (activeTrail === 'wave') {
+        for (var wvIdx = 0; wvIdx < player.trail.length; wvIdx += 2) {
+          var wvPt = player.trail[wvIdx];
+          var wvRatio = (wvIdx + 1) / player.trail.length;
+          var wvCol = player.x2 > 0 ? '#facc15' : (theme.rgb ? getRgbHex(-(player.trail.length - wvIdx) * 12) : trailCol);
+          ctx.save();
+          ctx.strokeStyle = wvCol;
+          ctx.globalAlpha = wvRatio * 0.55;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(wvPt.x + Math.sin(frame * 0.25 + wvIdx) * 8, wvPt.y + (1 - wvRatio) * 14, player.r * 0.6 * wvRatio, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (activeTrail === 'neonline' && player.trail.length > 1) {
+        ctx.save();
+        var nlCol = player.x2 > 0 ? '#facc15' : (theme.rgb ? getRgbHex(0) : trailCol);
+        ctx.strokeStyle = nlCol;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = nlCol;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (var nlIdx = 0; nlIdx < player.trail.length; nlIdx++) {
+          var nlPt = player.trail[nlIdx];
+          if (nlIdx === 0) ctx.moveTo(nlPt.x, nlPt.y);
+          else ctx.lineTo(nlPt.x, nlPt.y);
+        }
+        ctx.stroke();
         ctx.restore();
       } else if (activeTrail === 'glow') {
         for (var tIdx = 0; tIdx < player.trail.length; tIdx++) {
