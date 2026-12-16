@@ -60,6 +60,115 @@
       background: #1e293b;
     }
 
+    .auth-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 360px;
+    }
+
+    .auth-btn {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #a855f7;
+      color: #e9d5ff;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.25);
+      transition: 0.15s;
+    }
+
+    .auth-btn:hover {
+      background: #25153d;
+    }
+
+    .auth-btn.login-btn {
+      border-color: #38bdf8;
+      color: #bae6fd;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
+    .auth-user-pill {
+      background: rgba(12, 20, 38, 0.92);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #86efac;
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+      max-width: 290px;
+      margin-top: 4px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #38bdf8;
+      background: rgba(8, 15, 30, 0.95);
+      color: #f8fafc;
+      font-size: 0.85rem;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .auth-input:focus {
+      border-color: #c084fc;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+    }
+
+    .auth-error {
+      min-height: 18px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fb7185;
+      line-height: 1.25;
+    }
+
+    .auth-ok {
+      min-height: 18px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #4ade80;
+      line-height: 1.25;
+    }
+
+    .auth-actions-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .secondary-btn {
+      background: rgba(15, 23, 42, 0.95);
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+
     .lang-group {
       display: inline-flex;
       align-items: center;
@@ -443,6 +552,13 @@
     <button type="button" class="icon-btn" id="soundBtn" title="Звук і музика">🔊</button>
   </div>
 
+  <div class="auth-row" id="authRow">
+    <span class="auth-user-pill" id="activeAccountBadge">Гість</span>
+    <button type="button" class="auth-btn login-btn" id="openLoginBtn">Вхід в акаунт</button>
+    <button type="button" class="auth-btn" id="openRegisterBtn">Створити акаунт</button>
+    <button type="button" class="secondary-btn" id="logoutBtn" style="display:none;">Вийти</button>
+  </div>
+
   <div class="world-row" id="worldRow"></div>
 
   <div class="diff-row">
@@ -471,6 +587,23 @@
       <h2 id="pauseTitle">ПАУЗА</h2>
       <p id="pauseDesc">Гра зупинена. Натисни продовжити або P</p>
       <button type="button" class="play-btn" id="resumeBtn">Продовжити</button>
+    </div>
+
+    <div class="overlay centered" id="authOverlay" style="z-index:10006;">
+      <h2 id="authModalTitle">ВХІД В АКАУНТ</h2>
+      <p id="authModalDesc" style="font-size:0.78rem;">Введи нікнейм і пароль для доступу до профілю</p>
+      <div class="auth-form">
+        <input type="text" class="auth-input" id="authNickInput" maxlength="20" placeholder="Нікнейм (3-10 символів)" autocomplete="username" />
+        <input type="password" class="auth-input" id="authPassInput" maxlength="20" placeholder="Пароль (5-10 символів)" autocomplete="current-password" />
+        <div class="auth-error" id="authErrorText"></div>
+        <div class="auth-ok" id="authOkText"></div>
+        <button type="button" class="play-btn" id="authSubmitBtn">Увійти</button>
+        <div class="auth-actions-row" id="authTransferRow" style="display:none;">
+          <button type="button" class="secondary-btn" id="exportAccBtn">Експорт коду</button>
+          <button type="button" class="secondary-btn" id="importAccBtn">Імпорт коду</button>
+        </div>
+        <button type="button" class="secondary-btn" id="closeAuthBtn">Закрити</button>
+      </div>
     </div>
 
     <div class="overlay" id="shopOverlay" style="z-index:10005;">
@@ -522,6 +655,23 @@
     var applyShopBtn = document.getElementById('applyShopBtn');
     var worldRow = document.getElementById('worldRow');
 
+    var authOverlay = document.getElementById('authOverlay');
+    var authModalTitle = document.getElementById('authModalTitle');
+    var authModalDesc = document.getElementById('authModalDesc');
+    var authNickInput = document.getElementById('authNickInput');
+    var authPassInput = document.getElementById('authPassInput');
+    var authErrorText = document.getElementById('authErrorText');
+    var authOkText = document.getElementById('authOkText');
+    var authSubmitBtn = document.getElementById('authSubmitBtn');
+    var closeAuthBtn = document.getElementById('closeAuthBtn');
+    var openLoginBtn = document.getElementById('openLoginBtn');
+    var openRegisterBtn = document.getElementById('openRegisterBtn');
+    var logoutBtn = document.getElementById('logoutBtn');
+    var activeAccountBadge = document.getElementById('activeAccountBadge');
+    var authTransferRow = document.getElementById('authTransferRow');
+    var exportAccBtn = document.getElementById('exportAccBtn');
+    var importAccBtn = document.getElementById('importAccBtn');
+
     var WORLDS = [
       { id: 'cyber',  nameUk: 'Кібер-Сітка', nameEn: 'Cyber Grid',  bgTop: '#050c1f', bgMid: '#0b1938', bgBot: '#040917', grid: 'rgba(56, 189, 248, 0.13)' },
       { id: 'plasma', nameUk: 'Плазма',      nameEn: 'Plasma Zone', bgTop: '#160929', bgMid: '#2d1147', bgBot: '#090414', grid: 'rgba(192, 132, 252, 0.16)' },
@@ -537,13 +687,6 @@
       var savedWorldIdx = parseInt(localStorage.getItem('neon_dash_world_idx') || '0', 10);
       if (savedWorldIdx >= 0 && savedWorldIdx < unlockedWorldCount) currentWorldIndex = savedWorldIdx;
     } catch (e) {}
-
-    function saveWorldState() {
-      try {
-        localStorage.setItem('neon_dash_unlocked_worlds', String(unlockedWorldCount));
-        localStorage.setItem('neon_dash_world_idx', String(currentWorldIndex));
-      } catch (e) {}
-    }
 
     var I18N_TEXT = {
       uk: {
@@ -599,6 +742,34 @@
         badgeCombo: '🔥 Комбо x',
         badgeQuest: '🎯 Квест ',
         secUnit: 'с',
+        guestLabel: 'Гість',
+        accPrefix: 'Акаунт: ',
+        loginBtn: 'Вхід в акаунт',
+        registerBtn: 'Створити акаунт',
+        logoutBtn: 'Вийти',
+        loginTitle: 'ВХІД В АКАУНТ',
+        registerTitle: 'СТВОРИТИ АКАУНТ',
+        loginDesc: 'Введи нікнейм і пароль, щоб грати на цьому акаунті',
+        registerDesc: 'Нікнейм: 3-10 символів • Пароль: 5-10 символів',
+        nickPlaceholder: 'Нікнейм (3-10 символів)',
+        passPlaceholder: 'Пароль (5-10 символів)',
+        loginSubmit: 'Увійти',
+        registerSubmit: 'Створити акаунт',
+        closeBtn: 'Закрити',
+        exportBtn: 'Експорт коду',
+        importBtn: 'Імпорт коду',
+        errNickLen: 'Нікнейм має містити від 3 до 10 символів',
+        errPassLen: 'Пароль має містити від 5 до 10 символів',
+        errExists: 'Зробіть інакші дані бо такий акаунт вже існує',
+        errWrongCreds: 'Невірний нікнейм або пароль',
+        okCreated: 'Акаунт створено! Ви увійшли в профіль.',
+        okLoggedIn: 'Успішний вхід в акаунт!',
+        okLoggedOut: 'Ви вийшли з акаунта',
+        okExported: 'Код акаунта скопійовано у буфер обміну!',
+        errBadCode: 'Некоректний код акаунта',
+        okImported: 'Акаунт імпортовано та активовано!',
+        importPrompt: 'Встав сюди код акаунта з іншого пристрою:',
+        exportPrompt: 'Скопіюй цей код, щоб увійти в акаунт на іншому пристрої:',
         colors: {
           blue: 'Синій', red: 'Червоний', white: 'Білий', black: 'Чорний', green: 'Зелений',
           mint: 'М’ятний', coral: 'Кораловий', lime: 'Лаймовий', indigo: 'Індиго',
@@ -667,6 +838,34 @@
         badgeCombo: '🔥 Combo x',
         badgeQuest: '🎯 Quest ',
         secUnit: 's',
+        guestLabel: 'Guest',
+        accPrefix: 'Account: ',
+        loginBtn: 'Account Login',
+        registerBtn: 'Create Account',
+        logoutBtn: 'Log Out',
+        loginTitle: 'ACCOUNT LOGIN',
+        registerTitle: 'CREATE ACCOUNT',
+        loginDesc: 'Enter nickname and password to play on this account',
+        registerDesc: 'Nickname: 3-10 chars • Password: 5-10 chars',
+        nickPlaceholder: 'Nickname (3-10 chars)',
+        passPlaceholder: 'Password (5-10 chars)',
+        loginSubmit: 'Log In',
+        registerSubmit: 'Create Account',
+        closeBtn: 'Close',
+        exportBtn: 'Export Code',
+        importBtn: 'Import Code',
+        errNickLen: 'Nickname must be 3 to 10 characters',
+        errPassLen: 'Password must be 5 to 10 characters',
+        errExists: 'Choose different details because this account already exists',
+        errWrongCreds: 'Invalid nickname or password',
+        okCreated: 'Account created! You are now logged in.',
+        okLoggedIn: 'Successfully logged into account!',
+        okLoggedOut: 'Logged out of account',
+        okExported: 'Account code copied to clipboard!',
+        errBadCode: 'Invalid account code',
+        okImported: 'Account imported and activated!',
+        importPrompt: 'Paste the account code from another device here:',
+        exportPrompt: 'Copy this code to log into this account on another device:',
         colors: {
           blue: 'Blue', red: 'Red', white: 'White', black: 'Black', green: 'Green',
           mint: 'Mint', coral: 'Coral', lime: 'Lime', indigo: 'Indigo',
@@ -703,19 +902,6 @@
     } catch (e) {}
     bestText.textContent = bestScore;
     coinsText.textContent = totalCoins;
-
-    function saveCoins() {
-      coinsText.textContent = totalCoins;
-      shopCoinsText.textContent = totalCoins;
-      try {
-        localStorage.setItem('neon_dash_total_coins', String(totalCoins));
-      } catch (e) {}
-    }
-
-    function getLevelMultiplier(lvl) {
-      var tier = Math.floor((Math.max(1, lvl) - 1) / 5);
-      return Math.pow(2, tier);
-    }
 
     var BALL_COLORS = [
       { id: 'blue',   name: 'Синій',     price: 0,   top: '#e0f2fe', main: '#38bdf8', dark: '#0284c7', glow: 'rgba(56, 189, 248, 0.95)',  face: '#050a15', rim: null,      rgb: false },
@@ -790,6 +976,302 @@
       }
     } catch (e) {}
 
+    // --- ACCOUNT SYSTEM ---
+    var accountsStore = {};
+    var currentAccountNick = null;
+    var authMode = 'login'; // 'login' or 'register'
+
+    function loadAccountsStore() {
+      try {
+        var raw = localStorage.getItem('neon_dash_accounts_v1');
+        accountsStore = raw ? JSON.parse(raw) : {};
+        if (!accountsStore || typeof accountsStore !== 'object') accountsStore = {};
+        var logged = localStorage.getItem('neon_dash_current_account');
+        if (logged && accountsStore[logged]) {
+          currentAccountNick = logged;
+        }
+      } catch (e) {
+        accountsStore = {};
+        currentAccountNick = null;
+      }
+    }
+
+    function persistAccountsStore() {
+      try {
+        localStorage.setItem('neon_dash_accounts_v1', JSON.stringify(accountsStore));
+        if (currentAccountNick) {
+          localStorage.setItem('neon_dash_current_account', currentAccountNick);
+        } else {
+          localStorage.removeItem('neon_dash_current_account');
+        }
+      } catch (e) {}
+    }
+
+    function buildCurrentProfileSnapshot() {
+      return {
+        bestScore: bestScore,
+        totalCoins: totalCoins,
+        unlockedWorldCount: unlockedWorldCount,
+        currentWorldIndex: currentWorldIndex,
+        ownedColors: Object.assign({}, ownedColors),
+        ownedTrails: Object.assign({}, ownedTrails),
+        activeColorId: activeColorId,
+        activeFaceId: activeFaceId,
+        activeTrail: activeTrail
+      };
+    }
+
+    function syncActiveAccountData() {
+      if (!currentAccountNick || !accountsStore[currentAccountNick]) return;
+      accountsStore[currentAccountNick].data = buildCurrentProfileSnapshot();
+      persistAccountsStore();
+    }
+
+    function applyProfileSnapshot(snap) {
+      if (!snap || typeof snap !== 'object') return;
+      bestScore = parseInt(snap.bestScore || 0, 10) || 0;
+      totalCoins = parseInt(snap.totalCoins || 0, 10) || 0;
+
+      var uWorlds = parseInt(snap.unlockedWorldCount || 1, 10);
+      unlockedWorldCount = (uWorlds >= 1 && uWorlds <= WORLDS.length) ? uWorlds : 1;
+      var cWorld = parseInt(snap.currentWorldIndex || 0, 10);
+      currentWorldIndex = (cWorld >= 0 && cWorld < unlockedWorldCount) ? cWorld : 0;
+
+      ownedColors = { blue: true, red: true, white: true, black: true, green: true };
+      if (snap.ownedColors) {
+        for (var ck in snap.ownedColors) {
+          if (snap.ownedColors[ck]) ownedColors[ck] = true;
+        }
+      }
+
+      ownedTrails = { glow: true, rings: true, none: true };
+      if (snap.ownedTrails) {
+        for (var tk in snap.ownedTrails) {
+          if (snap.ownedTrails[tk]) ownedTrails[tk] = true;
+        }
+      }
+
+      activeColorId = (snap.activeColorId && ownedColors[snap.activeColorId]) ? snap.activeColorId : 'blue';
+      pendingColorId = activeColorId;
+      activeFaceId = snap.activeFaceId || 'happy';
+      pendingFaceId = activeFaceId;
+      activeTrail = (snap.activeTrail && ownedTrails[snap.activeTrail]) ? snap.activeTrail : 'glow';
+      pendingTrail = activeTrail;
+
+      bestText.textContent = bestScore;
+      coinsText.textContent = totalCoins;
+      shopCoinsText.textContent = totalCoins;
+
+      try {
+        localStorage.setItem('neon_dash_best', String(bestScore));
+        localStorage.setItem('neon_dash_total_coins', String(totalCoins));
+        localStorage.setItem('neon_dash_unlocked_worlds', String(unlockedWorldCount));
+        localStorage.setItem('neon_dash_world_idx', String(currentWorldIndex));
+        localStorage.setItem('neon_dash_owned_colors', JSON.stringify(ownedColors));
+        localStorage.setItem('neon_dash_owned_trails', JSON.stringify(ownedTrails));
+        localStorage.setItem('neon_dash_ball_color', activeColorId);
+        localStorage.setItem('neon_dash_ball_face', activeFaceId);
+        localStorage.setItem('neon_dash_trail', activeTrail);
+      } catch (e) {}
+
+      renderWorldRow();
+      renderColorGrid();
+      renderFaceGrid();
+      renderTrailGrid();
+      draw();
+    }
+
+    function updateAuthUI() {
+      if (currentAccountNick && accountsStore[currentAccountNick]) {
+        activeAccountBadge.textContent = t('accPrefix') + currentAccountNick;
+        logoutBtn.style.display = 'inline-block';
+        authTransferRow.style.display = 'flex';
+      } else {
+        activeAccountBadge.textContent = t('guestLabel');
+        logoutBtn.style.display = 'none';
+        authTransferRow.style.display = 'none';
+      }
+      openLoginBtn.textContent = t('loginBtn');
+      openRegisterBtn.textContent = t('registerBtn');
+      logoutBtn.textContent = t('logoutBtn');
+      exportAccBtn.textContent = t('exportBtn');
+      importAccBtn.textContent = t('importBtn');
+      closeAuthBtn.textContent = t('closeBtn');
+      authNickInput.placeholder = t('nickPlaceholder');
+      authPassInput.placeholder = t('passPlaceholder');
+
+      if (authMode === 'register') {
+        authModalTitle.textContent = t('registerTitle');
+        authModalDesc.textContent = t('registerDesc');
+        authSubmitBtn.textContent = t('registerSubmit');
+      } else {
+        authModalTitle.textContent = t('loginTitle');
+        authModalDesc.textContent = t('loginDesc');
+        authSubmitBtn.textContent = t('loginSubmit');
+      }
+    }
+
+    function openAuthModal(mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      authErrorText.textContent = '';
+      authOkText.textContent = '';
+      authNickInput.value = '';
+      authPassInput.value = '';
+      if (isRunning && !isPaused) togglePause();
+      updateAuthUI();
+      authOverlay.classList.add('show');
+      setTimeout(function() { authNickInput.focus(); }, 40);
+    }
+
+    openLoginBtn.addEventListener('click', function() {
+      openAuthModal('login');
+      beep(620, 'sine', 0.06);
+    });
+
+    openRegisterBtn.addEventListener('click', function() {
+      openAuthModal('register');
+      beep(660, 'sine', 0.06);
+    });
+
+    closeAuthBtn.addEventListener('click', function() {
+      authOverlay.classList.remove('show');
+      beep(460, 'sine', 0.06);
+    });
+
+    logoutBtn.addEventListener('click', function() {
+      syncActiveAccountData();
+      currentAccountNick = null;
+      persistAccountsStore();
+      updateAuthUI();
+      addFloatingText(canvas.width / 2, canvas.height / 2, t('okLoggedOut'), '#94a3b8');
+      beep(420, 'sine', 0.1);
+      draw();
+    });
+
+    authSubmitBtn.addEventListener('click', function() {
+      var nick = (authNickInput.value || '').trim();
+      var pass = authPassInput.value || '';
+      authErrorText.textContent = '';
+      authOkText.textContent = '';
+
+      if (nick.length < 3 || nick.length > 10) {
+        authErrorText.textContent = t('errNickLen');
+        beep(200, 'sawtooth', 0.14);
+        return;
+      }
+
+      if (pass.length < 5 || pass.length > 10) {
+        authErrorText.textContent = t('errPassLen');
+        beep(200, 'sawtooth', 0.14);
+        return;
+      }
+
+      if (authMode === 'register') {
+        if (accountsStore[nick]) {
+          authErrorText.textContent = t('errExists');
+          beep(190, 'sawtooth', 0.18);
+          return;
+        }
+        accountsStore[nick] = {
+          password: pass,
+          data: buildCurrentProfileSnapshot()
+        };
+        currentAccountNick = nick;
+        persistAccountsStore();
+        updateAuthUI();
+        authOkText.textContent = t('okCreated');
+        beep(840, 'triangle', 0.16);
+      } else {
+        var foundAcc = accountsStore[nick];
+        if (!foundAcc || foundAcc.password !== pass) {
+          authErrorText.textContent = t('errWrongCreds');
+          beep(200, 'sawtooth', 0.16);
+          return;
+        }
+        currentAccountNick = nick;
+        persistAccountsStore();
+        applyProfileSnapshot(foundAcc.data);
+        updateAuthUI();
+        authOkText.textContent = t('okLoggedIn');
+        beep(820, 'triangle', 0.16);
+      }
+    });
+
+    exportAccBtn.addEventListener('click', function() {
+      if (!currentAccountNick || !accountsStore[currentAccountNick]) return;
+      syncActiveAccountData();
+      var payload = JSON.stringify({
+        nick: currentAccountNick,
+        password: accountsStore[currentAccountNick].password,
+        data: accountsStore[currentAccountNick].data
+      });
+      var encoded = '';
+      try {
+        encoded = btoa(unescape(encodeURIComponent(payload)));
+      } catch (e) {
+        encoded = payload;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(encoded).catch(function() {});
+      }
+      window.prompt(t('exportPrompt'), encoded);
+      authOkText.textContent = t('okExported');
+      beep(780, 'triangle', 0.12);
+    });
+
+    importAccBtn.addEventListener('click', function() {
+      var rawCode = window.prompt(t('importPrompt'), '');
+      if (!rawCode) return;
+      try {
+        var decoded = decodeURIComponent(escape(atob(rawCode.trim())));
+        var parsed = JSON.parse(decoded);
+        if (!parsed || !parsed.nick || !parsed.password || !parsed.data) {
+          throw new Error('bad');
+        }
+        accountsStore[parsed.nick] = {
+          password: String(parsed.password),
+          data: parsed.data
+        };
+        currentAccountNick = String(parsed.nick);
+        persistAccountsStore();
+        applyProfileSnapshot(parsed.data);
+        updateAuthUI();
+        authErrorText.textContent = '';
+        authOkText.textContent = t('okImported');
+        beep(880, 'triangle', 0.16);
+      } catch (e) {
+        authErrorText.textContent = t('errBadCode');
+        beep(200, 'sawtooth', 0.14);
+      }
+    });
+
+    loadAccountsStore();
+    if (currentAccountNick && accountsStore[currentAccountNick] && accountsStore[currentAccountNick].data) {
+      applyProfileSnapshot(accountsStore[currentAccountNick].data);
+    }
+
+    function saveWorldState() {
+      try {
+        localStorage.setItem('neon_dash_unlocked_worlds', String(unlockedWorldCount));
+        localStorage.setItem('neon_dash_world_idx', String(currentWorldIndex));
+      } catch (e) {}
+      syncActiveAccountData();
+    }
+
+    function saveCoins() {
+      coinsText.textContent = totalCoins;
+      shopCoinsText.textContent = totalCoins;
+      try {
+        localStorage.setItem('neon_dash_total_coins', String(totalCoins));
+      } catch (e) {}
+      syncActiveAccountData();
+    }
+
+    function getLevelMultiplier(lvl) {
+      var tier = Math.floor((Math.max(1, lvl) - 1) / 5);
+      return Math.pow(2, tier);
+    }
+
     function saveOwned() {
       try {
         localStorage.setItem('neon_dash_owned_colors', JSON.stringify(ownedColors));
@@ -798,6 +1280,7 @@
         localStorage.setItem('neon_dash_ball_face', activeFaceId);
         localStorage.setItem('neon_dash_trail', activeTrail);
       } catch (e) {}
+      syncActiveAccountData();
     }
 
     function getRgbHex(offsetDeg) {
@@ -1042,6 +1525,7 @@
         localStorage.setItem('neon_dash_lang', currentLang);
       } catch (e) {}
 
+      updateAuthUI();
       renderWorldRow();
       renderColorGrid();
       renderFaceGrid();
@@ -1368,6 +1852,7 @@
       overlay.classList.remove('show');
       pauseOverlay.classList.remove('show');
       shopOverlay.classList.remove('show');
+      authOverlay.classList.remove('show');
 
       beep(460, 'triangle', 0.12);
       animFrame = requestAnimationFrame(loop);
@@ -1412,6 +1897,7 @@
           localStorage.setItem('neon_dash_best', String(bestScore));
         } catch (e) {}
       }
+      syncActiveAccountData();
 
       titleText.textContent = t('gameOver');
       subText.style.color = '#facc15';
@@ -2308,6 +2794,7 @@
     }
 
     window.addEventListener('keydown', function(e) {
+      if (authOverlay.classList.contains('show')) return;
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') keys.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') keys.right = true;
       if (e.key === 'Shift') triggerDash();
