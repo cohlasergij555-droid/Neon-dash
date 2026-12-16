@@ -130,6 +130,35 @@
       box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
     }
 
+    .auth-code-box {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .auth-code-box.show {
+      display: flex;
+    }
+
+    .auth-code-area {
+      width: 100%;
+      min-height: 58px;
+      max-height: 76px;
+      resize: none;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid #a855f7;
+      background: rgba(8, 15, 30, 0.95);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-family: monospace;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      word-break: break-all;
+    }
+
     .auth-error {
       min-height: 18px;
       font-size: 0.76rem;
@@ -602,6 +631,13 @@
           <button type="button" class="secondary-btn" id="exportAccBtn">Експорт коду</button>
           <button type="button" class="secondary-btn" id="importAccBtn">Імпорт коду</button>
         </div>
+        <div class="auth-code-box" id="authCodeBox">
+          <textarea class="auth-code-area" id="authCodeArea" spellcheck="false"></textarea>
+          <div class="auth-actions-row">
+            <button type="button" class="secondary-btn" id="copyCodeBtn">Копіювати</button>
+            <button type="button" class="auth-btn login-btn" id="applyCodeBtn">Застосувати код</button>
+          </div>
+        </div>
         <button type="button" class="secondary-btn" id="closeAuthBtn">Закрити</button>
       </div>
     </div>
@@ -671,6 +707,10 @@
     var authTransferRow = document.getElementById('authTransferRow');
     var exportAccBtn = document.getElementById('exportAccBtn');
     var importAccBtn = document.getElementById('importAccBtn');
+    var authCodeBox = document.getElementById('authCodeBox');
+    var authCodeArea = document.getElementById('authCodeArea');
+    var copyCodeBtn = document.getElementById('copyCodeBtn');
+    var applyCodeBtn = document.getElementById('applyCodeBtn');
 
     var WORLDS = [
       { id: 'cyber',  nameUk: 'Кібер-Сітка', nameEn: 'Cyber Grid',  bgTop: '#050c1f', bgMid: '#0b1938', bgBot: '#040917', grid: 'rgba(56, 189, 248, 0.13)' },
@@ -758,6 +798,9 @@
         closeBtn: 'Закрити',
         exportBtn: 'Експорт коду',
         importBtn: 'Імпорт коду',
+        copyBtn: 'Копіювати',
+        applyCodeBtn: 'Застосувати код',
+        codePlaceholder: 'Встав або скопіюй код акаунта тут...',
         errNickLen: 'Нікнейм має містити від 3 до 10 символів',
         errPassLen: 'Пароль має містити від 5 до 10 символів',
         errExists: 'Зробіть інакші дані бо такий акаунт вже існує',
@@ -765,15 +808,15 @@
         okCreated: 'Акаунт створено! Ви увійшли в профіль.',
         okLoggedIn: 'Успішний вхід в акаунт!',
         okLoggedOut: 'Ви вийшли з акаунта',
-        okExported: 'Код акаунта скопійовано у буфер обміну!',
+        okExported: 'Код згенеровано! Скопіюй його для іншого пристрою.',
+        okCopied: 'Код скопійовано у буфер обміну!',
         errBadCode: 'Некоректний код акаунта',
         okImported: 'Акаунт імпортовано та активовано!',
-        importPrompt: 'Встав сюди код акаунта з іншого пристрою:',
-        exportPrompt: 'Скопіюй цей код, щоб увійти в акаунт на іншому пристрої:',
         colors: {
           blue: 'Синій', red: 'Червоний', white: 'Білий', black: 'Чорний', green: 'Зелений',
           mint: 'М’ятний', coral: 'Кораловий', lime: 'Лаймовий', indigo: 'Індиго',
           pink: 'Рожевий', purple: 'Фіолетовий', cyan: 'Бірюзовий', orange: 'Помаранч',
+          sapphire: 'Сапфір', lavender: 'Лаванда', peach: 'Персик', aqua: 'Аква',
           rgb: 'RGB', gold: 'Золотий'
         },
         faces: {
@@ -854,6 +897,9 @@
         closeBtn: 'Close',
         exportBtn: 'Export Code',
         importBtn: 'Import Code',
+        copyBtn: 'Copy',
+        applyCodeBtn: 'Apply Code',
+        codePlaceholder: 'Paste or copy your account code here...',
         errNickLen: 'Nickname must be 3 to 10 characters',
         errPassLen: 'Password must be 5 to 10 characters',
         errExists: 'Choose different details because this account already exists',
@@ -861,15 +907,15 @@
         okCreated: 'Account created! You are now logged in.',
         okLoggedIn: 'Successfully logged into account!',
         okLoggedOut: 'Logged out of account',
-        okExported: 'Account code copied to clipboard!',
+        okExported: 'Code generated! Copy it for another device.',
+        okCopied: 'Code copied to clipboard!',
         errBadCode: 'Invalid account code',
         okImported: 'Account imported and activated!',
-        importPrompt: 'Paste the account code from another device here:',
-        exportPrompt: 'Copy this code to log into this account on another device:',
         colors: {
           blue: 'Blue', red: 'Red', white: 'White', black: 'Black', green: 'Green',
           mint: 'Mint', coral: 'Coral', lime: 'Lime', indigo: 'Indigo',
           pink: 'Pink', purple: 'Purple', cyan: 'Cyan', orange: 'Orange',
+          sapphire: 'Sapphire', lavender: 'Lavender', peach: 'Peach', aqua: 'Aqua',
           rgb: 'RGB', gold: 'Gold'
         },
         faces: {
@@ -904,21 +950,25 @@
     coinsText.textContent = totalCoins;
 
     var BALL_COLORS = [
-      { id: 'blue',   name: 'Синій',     price: 0,   top: '#e0f2fe', main: '#38bdf8', dark: '#0284c7', glow: 'rgba(56, 189, 248, 0.95)',  face: '#050a15', rim: null,      rgb: false },
-      { id: 'red',    name: 'Червоний',  price: 0,   top: '#ffe4e6', main: '#f43f5e', dark: '#be123c', glow: 'rgba(244, 63, 94, 0.95)',   face: '#050a15', rim: null,      rgb: false },
-      { id: 'white',  name: 'Білий',     price: 0,   top: '#ffffff', main: '#f1f5f9', dark: '#cbd5e1', glow: 'rgba(255, 255, 255, 0.95)', face: '#050a15', rim: null,      rgb: false },
-      { id: 'black',  name: 'Чорний',    price: 0,   top: '#475569', main: '#0f172a', dark: '#020617', glow: 'rgba(148, 163, 184, 0.9)',  face: '#f8fafc', rim: '#94a3b8', rgb: false },
-      { id: 'green',  name: 'Зелений',   price: 0,   top: '#dcfce7', main: '#22c55e', dark: '#15803d', glow: 'rgba(34, 197, 94, 0.95)',   face: '#050a15', rim: null,      rgb: false },
-      { id: 'mint',   name: 'М’ятний',   price: 50,  top: '#d1fae5', main: '#10b981', dark: '#047857', glow: 'rgba(16, 185, 129, 0.95)',  face: '#050a15', rim: null,      rgb: false },
-      { id: 'coral',  name: 'Кораловий', price: 50,  top: '#ffe4e6', main: '#fb7185', dark: '#e11d48', glow: 'rgba(251, 113, 133, 0.95)', face: '#050a15', rim: null,      rgb: false },
-      { id: 'lime',   name: 'Лаймовий',  price: 50,  top: '#ecfccb', main: '#84cc16', dark: '#4d7c0f', glow: 'rgba(132, 204, 22, 0.95)',  face: '#050a15', rim: null,      rgb: false },
-      { id: 'indigo', name: 'Індиго',    price: 50,  top: '#e0e7ff', main: '#6366f1', dark: '#4338ca', glow: 'rgba(99, 102, 241, 0.95)',  face: '#050a15', rim: null,      rgb: false },
-      { id: 'pink',   name: 'Рожевий',   price: 50,  top: '#fce7f3', main: '#ec4899', dark: '#be185d', glow: 'rgba(236, 72, 153, 0.95)',  face: '#050a15', rim: null,      rgb: false },
-      { id: 'purple', name: 'Фіолетовий',price: 50,  top: '#f3e8ff', main: '#a855f7', dark: '#7e22ce', glow: 'rgba(168, 85, 247, 0.95)',  face: '#050a15', rim: null,      rgb: false },
-      { id: 'cyan',   name: 'Бірюзовий', price: 50,  top: '#ccfbf1', main: '#14b8a6', dark: '#0f766e', glow: 'rgba(20, 184, 166, 0.95)',  face: '#050a15', rim: null,      rgb: false },
-      { id: 'orange', name: 'Помаранч',  price: 50,  top: '#ffedd5', main: '#f97316', dark: '#c2410c', glow: 'rgba(249, 115, 22, 0.95)',  face: '#050a15', rim: null,      rgb: false },
-      { id: 'rgb',    name: 'RGB',       price: 100, top: '#ffffff', main: '#38bdf8', dark: '#a855f7', glow: 'rgba(255, 255, 255, 0.95)', face: '#050a15', rim: null,      rgb: true  },
-      { id: 'gold',   name: 'Золотий',   price: 150, top: '#fef9c3', main: '#eab308', dark: '#a16207', glow: 'rgba(250, 204, 21, 1)',     face: '#050a15', rim: '#fef08a', rgb: false }
+      { id: 'blue',     name: 'Синій',     price: 0,   top: '#e0f2fe', main: '#38bdf8', dark: '#0284c7', glow: 'rgba(56, 189, 248, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'red',      name: 'Червоний',  price: 0,   top: '#ffe4e6', main: '#f43f5e', dark: '#be123c', glow: 'rgba(244, 63, 94, 0.95)',   face: '#050a15', rim: null,      rgb: false },
+      { id: 'white',    name: 'Білий',     price: 0,   top: '#ffffff', main: '#f1f5f9', dark: '#cbd5e1', glow: 'rgba(255, 255, 255, 0.95)', face: '#050a15', rim: null,      rgb: false },
+      { id: 'black',    name: 'Чорний',    price: 0,   top: '#475569', main: '#0f172a', dark: '#020617', glow: 'rgba(148, 163, 184, 0.9)',  face: '#f8fafc', rim: '#94a3b8', rgb: false },
+      { id: 'green',    name: 'Зелений',   price: 0,   top: '#dcfce7', main: '#22c55e', dark: '#15803d', glow: 'rgba(34, 197, 94, 0.95)',   face: '#050a15', rim: null,      rgb: false },
+      { id: 'mint',     name: 'М’ятний',   price: 50,  top: '#d1fae5', main: '#10b981', dark: '#047857', glow: 'rgba(16, 185, 129, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'coral',    name: 'Кораловий', price: 50,  top: '#ffe4e6', main: '#fb7185', dark: '#e11d48', glow: 'rgba(251, 113, 133, 0.95)', face: '#050a15', rim: null,      rgb: false },
+      { id: 'lime',     name: 'Лаймовий',  price: 50,  top: '#ecfccb', main: '#84cc16', dark: '#4d7c0f', glow: 'rgba(132, 204, 22, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'indigo',   name: 'Індиго',    price: 50,  top: '#e0e7ff', main: '#6366f1', dark: '#4338ca', glow: 'rgba(99, 102, 241, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'pink',     name: 'Рожевий',   price: 50,  top: '#fce7f3', main: '#ec4899', dark: '#be185d', glow: 'rgba(236, 72, 153, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'purple',   name: 'Фіолетовий',price: 50,  top: '#f3e8ff', main: '#a855f7', dark: '#7e22ce', glow: 'rgba(168, 85, 247, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'cyan',     name: 'Бірюзовий', price: 50,  top: '#ccfbf1', main: '#14b8a6', dark: '#0f766e', glow: 'rgba(20, 184, 166, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'orange',   name: 'Помаранч',  price: 50,  top: '#ffedd5', main: '#f97316', dark: '#c2410c', glow: 'rgba(249, 115, 22, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'sapphire', name: 'Сапфір',    price: 50,  top: '#dbeafe', main: '#2563eb', dark: '#1d4ed8', glow: 'rgba(37, 99, 235, 0.95)',   face: '#050a15', rim: null,      rgb: false },
+      { id: 'lavender', name: 'Лаванда',   price: 50,  top: '#ede9fe', main: '#8b5cf6', dark: '#6d28d9', glow: 'rgba(139, 92, 246, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'peach',    name: 'Персик',    price: 50,  top: '#ffedd5', main: '#fb923c', dark: '#ea580c', glow: 'rgba(251, 146, 60, 0.95)',  face: '#050a15', rim: null,      rgb: false },
+      { id: 'aqua',     name: 'Аква',      price: 50,  top: '#cffafe', main: '#06b6d4', dark: '#0e7490', glow: 'rgba(6, 182, 212, 0.95)',   face: '#050a15', rim: null,      rgb: false },
+      { id: 'rgb',      name: 'RGB',       price: 100, top: '#ffffff', main: '#38bdf8', dark: '#a855f7', glow: 'rgba(255, 255, 255, 0.95)', face: '#050a15', rim: null,      rgb: true  },
+      { id: 'gold',     name: 'Золотий',   price: 150, top: '#fef9c3', main: '#eab308', dark: '#a16207', glow: 'rgba(250, 204, 21, 1)',     face: '#050a15', rim: '#fef08a', rgb: false }
     ];
 
     var BALL_FACES = [
@@ -980,6 +1030,31 @@
     var accountsStore = {};
     var currentAccountNick = null;
     var authMode = 'login'; // 'login' or 'register'
+    var codeBoxMode = 'export'; // 'export' or 'import'
+
+    function encodeAccountPayload(obj) {
+      var jsonStr = JSON.stringify(obj);
+      var bytes = new TextEncoder().encode(jsonStr);
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeAccountPayload(codeStr) {
+      var clean = String(codeStr || '').trim().replace(/\s+/g, '');
+      if (!clean) throw new Error('empty');
+      var b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4 !== 0) b64 += '=';
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      var jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
 
     function loadAccountsStore() {
       try {
@@ -1085,17 +1160,19 @@
       if (currentAccountNick && accountsStore[currentAccountNick]) {
         activeAccountBadge.textContent = t('accPrefix') + currentAccountNick;
         logoutBtn.style.display = 'inline-block';
-        authTransferRow.style.display = 'flex';
       } else {
         activeAccountBadge.textContent = t('guestLabel');
         logoutBtn.style.display = 'none';
-        authTransferRow.style.display = 'none';
       }
+      authTransferRow.style.display = 'flex';
       openLoginBtn.textContent = t('loginBtn');
       openRegisterBtn.textContent = t('registerBtn');
       logoutBtn.textContent = t('logoutBtn');
       exportAccBtn.textContent = t('exportBtn');
       importAccBtn.textContent = t('importBtn');
+      copyCodeBtn.textContent = t('copyBtn');
+      applyCodeBtn.textContent = t('applyCodeBtn');
+      authCodeArea.placeholder = t('codePlaceholder');
       closeAuthBtn.textContent = t('closeBtn');
       authNickInput.placeholder = t('nickPlaceholder');
       authPassInput.placeholder = t('passPlaceholder');
@@ -1117,6 +1194,8 @@
       authOkText.textContent = '';
       authNickInput.value = '';
       authPassInput.value = '';
+      authCodeArea.value = '';
+      authCodeBox.classList.remove('show');
       if (isRunning && !isPaused) togglePause();
       updateAuthUI();
       authOverlay.classList.add('show');
@@ -1135,6 +1214,7 @@
 
     closeAuthBtn.addEventListener('click', function() {
       authOverlay.classList.remove('show');
+      authCodeBox.classList.remove('show');
       beep(460, 'sine', 0.06);
     });
 
@@ -1198,45 +1278,82 @@
     });
 
     exportAccBtn.addEventListener('click', function() {
-      if (!currentAccountNick || !accountsStore[currentAccountNick]) return;
-      syncActiveAccountData();
-      var payload = JSON.stringify({
-        nick: currentAccountNick,
-        password: accountsStore[currentAccountNick].password,
-        data: accountsStore[currentAccountNick].data
-      });
-      var encoded = '';
-      try {
-        encoded = btoa(unescape(encodeURIComponent(payload)));
-      } catch (e) {
-        encoded = payload;
+      authErrorText.textContent = '';
+      authOkText.textContent = '';
+      var activeNick = currentAccountNick && accountsStore[currentAccountNick]
+        ? currentAccountNick
+        : ((authNickInput.value || '').trim() || 'Guest');
+      var activePass = currentAccountNick && accountsStore[currentAccountNick]
+        ? accountsStore[currentAccountNick].password
+        : (authPassInput.value || '00000');
+
+      if (currentAccountNick && accountsStore[currentAccountNick]) {
+        syncActiveAccountData();
       }
+
+      var payload = {
+        nick: activeNick,
+        password: activePass,
+        data: buildCurrentProfileSnapshot()
+      };
+      var encoded = encodeAccountPayload(payload);
+      codeBoxMode = 'export';
+      authCodeBox.classList.add('show');
+      authCodeArea.value = encoded;
+      authCodeArea.focus();
+      authCodeArea.select();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(encoded).catch(function() {});
       }
-      window.prompt(t('exportPrompt'), encoded);
       authOkText.textContent = t('okExported');
       beep(780, 'triangle', 0.12);
     });
 
     importAccBtn.addEventListener('click', function() {
-      var rawCode = window.prompt(t('importPrompt'), '');
-      if (!rawCode) return;
+      authErrorText.textContent = '';
+      authOkText.textContent = '';
+      codeBoxMode = 'import';
+      authCodeBox.classList.add('show');
+      authCodeArea.value = '';
+      authCodeArea.focus();
+      beep(660, 'sine', 0.08);
+    });
+
+    copyCodeBtn.addEventListener('click', function() {
+      var val = authCodeArea.value || '';
+      if (!val) return;
+      authCodeArea.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(function() {});
+      }
       try {
-        var decoded = decodeURIComponent(escape(atob(rawCode.trim())));
-        var parsed = JSON.parse(decoded);
-        if (!parsed || !parsed.nick || !parsed.password || !parsed.data) {
+        document.execCommand('copy');
+      } catch (e) {}
+      authErrorText.textContent = '';
+      authOkText.textContent = t('okCopied');
+      beep(800, 'triangle', 0.1);
+    });
+
+    applyCodeBtn.addEventListener('click', function() {
+      var rawCode = authCodeArea.value || '';
+      authErrorText.textContent = '';
+      authOkText.textContent = '';
+      try {
+        var parsed = decodeAccountPayload(rawCode);
+        if (!parsed || !parsed.nick || !parsed.data || typeof parsed.data !== 'object') {
           throw new Error('bad');
         }
-        accountsStore[parsed.nick] = {
-          password: String(parsed.password),
+        var importedNick = String(parsed.nick).trim().slice(0, 10) || 'Player';
+        var importedPass = parsed.password !== undefined ? String(parsed.password) : '12345';
+        accountsStore[importedNick] = {
+          password: importedPass,
           data: parsed.data
         };
-        currentAccountNick = String(parsed.nick);
+        currentAccountNick = importedNick;
         persistAccountsStore();
         applyProfileSnapshot(parsed.data);
         updateAuthUI();
-        authErrorText.textContent = '';
+        authCodeBox.classList.remove('show');
         authOkText.textContent = t('okImported');
         beep(880, 'triangle', 0.16);
       } catch (e) {
