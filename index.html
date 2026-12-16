@@ -4,16 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Неоновий Ривок</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
       background: radial-gradient(circle at 50% 0%, #152b5c 0%, #060b19 62%, #02040a 100%);
       color: #e6f4ff;
@@ -25,271 +17,94 @@
       min-height: 100vh;
       padding: 10px;
     }
-
     .top-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      max-width: 960px;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+      flex-wrap: wrap; justify-content: center; max-width: 960px;
     }
-
     .game-title {
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      font-size: 18px;
-      color: #4df2ff;
-      text-shadow: 0 0 12px rgba(77, 242, 255, 0.55);
-      margin-right: 4px;
+      font-weight: 800; letter-spacing: 1.5px; font-size: 18px;
+      color: #4df2ff; text-shadow: 0 0 12px rgba(77, 242, 255, 0.55); margin-right: 4px;
     }
-
     .btn {
-      background: rgba(14, 28, 58, 0.9);
-      color: #e6f4ff;
-      border: 1px solid rgba(90, 210, 255, 0.45);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      background: rgba(14, 28, 58, 0.9); color: #e6f4ff;
+      border: 1px solid rgba(90, 210, 255, 0.45); border-radius: 8px;
+      padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-
-    .btn:hover {
-      background: rgba(25, 52, 102, 0.95);
-      border-color: #69f6ff;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
+    .btn:hover { background: rgba(25, 52, 102, 0.95); border-color: #69f6ff; }
     .btn.active {
       background: linear-gradient(135deg, #00b8ff, #0077ff);
-      color: #031024;
-      border-color: #9ef9ff;
-      box-shadow: 0 0 12px rgba(0, 184, 255, 0.45);
+      color: #031024; border-color: #9ef9ff;
     }
-
     .lang-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      display: inline-flex; align-items: center; gap: 3px;
       background: rgba(8, 17, 38, 0.85);
       border: 1px solid rgba(90, 210, 255, 0.35);
-      border-radius: 9px;
-      padding: 2px;
+      border-radius: 8px; padding: 2px;
     }
-
     .lang-btn {
-      background: transparent;
-      color: #9dc5e6;
-      border: none;
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      background: transparent; color: #9dc5e6; border: none;
+      border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-
-    .lang-btn.active {
-      background: rgba(77, 242, 255, 0.22);
-      color: #4df2ff;
-    }
-
-    .account-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(10, 22, 48, 0.88);
-      border: 1px solid rgba(120, 185, 255, 0.35);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 12px;
-      color: #c8e6ff;
-    }
-
-    .account-status {
-      max-width: 190px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: #8be9fd;
-      font-weight: 600;
-    }
-
-    .stats {
-      display: flex;
-      gap: 14px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-left: 4px;
-    }
-
-    .stats span {
-      color: #ffd166;
-    }
-
+    .lang-btn.active { background: rgba(77, 242, 255, 0.22); color: #4df2ff; }
+    .stats { display: flex; gap: 14px; font-size: 14px; font-weight: 700; margin-left: 4px; }
+    .stats span { color: #ffd166; }
     .stage-wrap {
-      position: relative;
-      width: min(92vw, 860px);
-      aspect-ratio: 16 / 9;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1.5px solid rgba(92, 220, 255, 0.35);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 170, 255, 0.15);
-      background: #050a18;
+      position: relative; width: min(92vw, 860px); aspect-ratio: 16 / 9;
+      border-radius: 14px; overflow: hidden;
+      border: 1.5px solid rgba(92, 220, 255, 0.35); background: #050a18;
     }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
+    canvas { width: 100%; height: 100%; display: block; }
     .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(4, 9, 22, 0.72);
-      backdrop-filter: blur(4px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      text-align: center;
-      padding: 20px;
+      position: absolute; inset: 0; background: rgba(4, 9, 22, 0.72);
+      backdrop-filter: blur(4px); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px;
     }
-
-    .overlay.hidden {
-      display: none;
-    }
-
-    .overlay h2 {
-      font-size: clamp(24px, 4vw, 38px);
-      letter-spacing: 2px;
-      color: #4df2ff;
-      text-shadow: 0 0 18px rgba(77, 242, 255, 0.6);
-    }
-
-    .overlay p {
-      max-width: 540px;
-      font-size: 14px;
-      color: #b7d7f2;
-      line-height: 1.45;
-    }
-
+    .overlay.hidden { display: none; }
+    .overlay h2 { font-size: clamp(24px, 4vw, 38px); letter-spacing: 2px; color: #4df2ff; }
+    .overlay p { max-width: 540px; font-size: 14px; color: #b7d7f2; }
     .start-btn {
-      background: linear-gradient(135deg, #22e5ff, #0077ff);
-      color: #031124;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 26px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(34, 229, 255, 0.5);
+      background: linear-gradient(135deg, #22e5ff, #0077ff); color: #031124;
+      border: none; border-radius: 10px; padding: 11px 26px; font-size: 16px;
+      font-weight: 800; cursor: pointer;
     }
-
-    .touch-controls {
-      margin-top: 10px;
-      display: flex;
-      gap: 14px;
-    }
-
+    .touch-controls { margin-top: 10px; display: flex; gap: 14px; }
     .touch-btn {
-      width: 68px;
-      height: 44px;
-      border-radius: 10px;
-      background: rgba(15, 31, 64, 0.9);
-      border: 1px solid rgba(90, 210, 255, 0.45);
-      color: #7df6ff;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
+      width: 68px; height: 44px; border-radius: 10px;
+      background: rgba(15, 31, 64, 0.9); border: 1px solid rgba(90, 210, 255, 0.45);
+      color: #7df6ff; font-size: 18px; font-weight: 700; cursor: pointer;
     }
-
-    .hint {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #8cb3d6;
-      text-align: center;
-    }
-
+    .hint { margin-top: 8px; font-size: 12px; color: #8cb3d6; text-align: center; }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 15, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 20;
+      position: fixed; inset: 0; background: rgba(2, 6, 15, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
+    .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #0b1630;
-      border: 1px solid rgba(92, 220, 255, 0.45);
-      border-radius: 12px;
-      padding: 18px;
-      max-width: 420px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      background: #0b1630; border: 1px solid rgba(92, 220, 255, 0.45);
+      border-radius: 12px; padding: 18px; max-width: 400px; width: 100%;
+      display: flex; flex-direction: column; gap: 12px;
     }
-
-    .modal-card h3 {
-      color: #4df2ff;
-      font-size: 18px;
-    }
-
-    .modal-card p {
-      font-size: 13px;
-      color: #bdd9f2;
-      line-height: 1.45;
-    }
-
+    .modal-card h3 { color: #4df2ff; font-size: 18px; }
     .shop-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(18, 36, 74, 0.75);
-      border: 1px solid rgba(90, 210, 255, 0.25);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(18, 36, 74, 0.75); border: 1px solid rgba(90, 210, 255, 0.25);
+      border-radius: 8px; padding: 10px 12px; font-size: 14px;
     }
   </style>
 </head>
 <body>
   <div class="top-bar">
     <div class="game-title" id="ui-title">НЕОНОВИЙ РИВОК</div>
-
     <button class="btn" id="shop-btn">Магазин</button>
-    <div class="lang-group" aria-label="Language switcher">
+    <div class="lang-group">
       <button class="lang-btn active" id="lang-uk" data-lang="uk">УКР</button>
       <button class="lang-btn" id="lang-en" data-lang="en">ENG</button>
     </div>
-
-    <div class="account-box">
-      <span class="account-status" id="account-status">Google: гість</span>
-      <button class="btn" id="google-btn" style="padding: 4px 9px; font-size: 12px;">Google</button>
-    </div>
-
     <button class="btn" id="pause-btn">⏸</button>
     <button class="btn" id="sound-btn">🔊</button>
     <button class="btn active" data-diff="easy" id="diff-easy">Легко</button>
     <button class="btn" data-diff="norm" id="diff-norm">Норм</button>
     <button class="btn" data-diff="hard" id="diff-hard">Хард</button>
-
     <div class="stats">
       <div><span id="lbl-coins">Монети:</span> <span id="coins-val">0</span></div>
       <div><span id="lbl-level">Рівень:</span> <span id="level-val">1</span></div>
@@ -315,7 +130,6 @@
     ЛКМ або дотик по полю — постріл • Множник монет x2 кожні 5 рівнів
   </div>
 
-  <!-- Модальне вікно магазину -->
   <div class="modal-backdrop" id="shop-modal">
     <div class="modal-card">
       <h3 id="shop-title">Магазин</h3>
@@ -331,25 +145,8 @@
     </div>
   </div>
 
-  <!-- Модальне вікно прив'язки Google Акаунта -->
-  <div class="modal-backdrop" id="google-modal">
-    <div class="modal-card">
-      <h3 id="google-modal-title">Google Акаунт</h3>
-      <p id="google-modal-desc">
-        Прив'яжіть Google Акаунт, щоб зберігати монети, рівень і рекорд та грати на одному акаунті з різних пристроїв.
-      </p>
-      <div id="gsi-button-wrap" style="display:flex; justify-content:center; min-height:40px;"></div>
-      <button class="btn" id="local-account-sync-btn">Зберегти / завантажити локальний профіль</button>
-      <button class="btn" id="logout-google-btn" style="display:none;">Вийти з акаунта</button>
-      <button class="btn" id="close-google-btn">Закрити</button>
-    </div>
-  </div>
-
   <script>
-    // Вставте свій Client ID з Google Cloud Console для реального входу через Google на GitHub Pages
-    const GOOGLE_CLIENT_ID = "ВАШ_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
-
-    const I18N = {
+    const LANG = {
       uk: {
         title: "НЕОНОВИЙ РИВОК",
         shop: "Магазин",
@@ -370,13 +167,8 @@
         buy: "Купити",
         owned: "Активно",
         close: "Закрити",
-        guest: "Google: гість",
-        connectedPrefix: "Google: ",
-        googleBtn: "Google",
-        googleModalTitle: "Google Акаунт",
-        googleModalDesc: "Прив'яжіть Google Акаунт, щоб зберігати монети, рівень і рекорд та грати на одному акаунті з різних пристроїв.",
-        localSync: "Синхронізувати прогрес пристрою",
-        logout: "Вийти з акаунта"
+        boss500: "БОС 500",
+        boss1000: "БОС 1000"
       },
       en: {
         title: "NEON DASH",
@@ -398,13 +190,8 @@
         buy: "Buy",
         owned: "Active",
         close: "Close",
-        guest: "Google: guest",
-        connectedPrefix: "Google: ",
-        googleBtn: "Google",
-        googleModalTitle: "Google Account",
-        googleModalDesc: "Link your Google Account to save coins, level, and high score and play on the same account across devices.",
-        localSync: "Sync device progress",
-        logout: "Sign out"
+        boss500: "BOSS 500",
+        boss1000: "BOSS 1000"
       }
     };
 
@@ -426,151 +213,63 @@
       moveRight: false,
       blocks: [],
       bullets: [],
-      coinDrops: [],
+      coinsList: [],
+      boss: null,
+      spawnedBoss500: false,
+      spawnedBoss1000: false,
       lastShot: 0,
-      lastSpawn: 0,
-      accountEmail: localStorage.getItem("nd_google_user") || ""
+      lastSpawn: 0
     };
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
-    function t(key) {
-      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.uk[key] || key;
+    function tr(key) {
+      return (LANG[state.lang] && LANG[state.lang][key]) || LANG.uk[key];
     }
 
-    function saveLocalProgress() {
+    function saveState() {
       localStorage.setItem("nd_lang", state.lang);
       localStorage.setItem("nd_coins", String(state.coins));
       localStorage.setItem("nd_level", String(state.level));
       localStorage.setItem("nd_best", String(Math.max(state.best, Math.floor(state.score))));
       localStorage.setItem("nd_shield", state.hasShield ? "1" : "0");
       localStorage.setItem("nd_rapid", state.rapidFire ? "1" : "0");
-      if (state.accountEmail) {
-        const cloudKey = "nd_cloud_" + state.accountEmail;
-        const payload = {
-          coins: state.coins,
-          level: state.level,
-          best: Math.max(state.best, Math.floor(state.score)),
-          hasShield: state.hasShield,
-          rapidFire: state.rapidFire,
-          updatedAt: Date.now()
-        };
-        localStorage.setItem(cloudKey, JSON.stringify(payload));
-      }
     }
 
-    function applyCloudProgressForEmail(email) {
-      if (!email) return;
-      state.accountEmail = email;
-      localStorage.setItem("nd_google_user", email);
-      const cloudKey = "nd_cloud_" + email;
-      const raw = localStorage.getItem(cloudKey);
-      if (raw) {
-        try {
-          const data = JSON.parse(raw);
-          state.coins = Math.max(state.coins, Number(data.coins || 0));
-          state.level = Math.max(state.level, Number(data.level || 1));
-          state.best = Math.max(state.best, Number(data.best || 0));
-          state.hasShield = state.hasShield || Boolean(data.hasShield);
-          state.rapidFire = state.rapidFire || Boolean(data.rapidFire);
-        } catch (_) {}
-      }
-      saveLocalProgress();
-      updateUI();
-    }
-
-    function decodeJwtPayload(token) {
-      try {
-        const parts = token.split(".");
-        if (parts.length < 2) return null;
-        const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-        const json = decodeURIComponent(
-          atob(base64)
-            .split("")
-            .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-            .join("")
-        );
-        return JSON.parse(json);
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function handleGoogleCredentialResponse(response) {
-      const info = decodeJwtPayload(response.credential);
-      const label = (info && (info.email || info.name)) || "Google User";
-      applyCloudProgressForEmail(label);
-      document.getElementById("google-modal").classList.remove("open");
-    }
-
-    function initGoogleSignIn() {
-      const wrap = document.getElementById("gsi-button-wrap");
-      if (!window.google || !window.google.accounts || !GOOGLE_CLIENT_ID.endsWith(".apps.googleusercontent.com")) {
-        wrap.innerHTML = `<span style="font-size:12px;color:#9cc5e8;">${
-          state.lang === "uk"
-            ? "Вкажіть GOOGLE_CLIENT_ID у коді для входу через Google"
-            : "Set GOOGLE_CLIENT_ID in code for Google Sign-In"
-        }</span>`;
-        return;
-      }
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleCredentialResponse
-      });
-      wrap.innerHTML = "";
-      window.google.accounts.id.renderButton(wrap, {
-        theme: "outline",
-        size: "large",
-        text: "signin_with"
-      });
-    }
-
-    function setLanguage(lang) {
+    function setLang(lang) {
       state.lang = lang === "en" ? "en" : "uk";
       document.documentElement.lang = state.lang;
       document.getElementById("lang-uk").classList.toggle("active", state.lang === "uk");
       document.getElementById("lang-en").classList.toggle("active", state.lang === "en");
-      saveLocalProgress();
+      saveState();
       updateUI();
-      initGoogleSignIn();
     }
 
     function updateUI() {
-      document.getElementById("ui-title").textContent = t("title");
-      document.getElementById("shop-btn").textContent = t("shop");
-      document.getElementById("diff-easy").textContent = t("easy");
-      document.getElementById("diff-norm").textContent = t("norm");
-      document.getElementById("diff-hard").textContent = t("hard");
-      document.getElementById("lbl-coins").textContent = t("coins");
-      document.getElementById("lbl-level").textContent = t("level");
-      document.getElementById("lbl-best").textContent = t("best");
-      document.getElementById("hint-text").textContent = t("hint");
-      document.getElementById("google-btn").textContent = t("googleBtn");
-      document.getElementById("account-status").textContent = state.accountEmail
-        ? t("connectedPrefix") + state.accountEmail
-        : t("guest");
+      document.getElementById("ui-title").textContent = tr("title");
+      document.getElementById("shop-btn").textContent = tr("shop");
+      document.getElementById("diff-easy").textContent = tr("easy");
+      document.getElementById("diff-norm").textContent = tr("norm");
+      document.getElementById("diff-hard").textContent = tr("hard");
+      document.getElementById("lbl-coins").textContent = tr("coins");
+      document.getElementById("lbl-level").textContent = tr("level");
+      document.getElementById("lbl-best").textContent = tr("best");
+      document.getElementById("hint-text").textContent = tr("hint");
 
       const overlay = document.getElementById("overlay");
       if (!overlay.classList.contains("hidden")) {
-        document.getElementById("overlay-title").textContent = state.running ? t("gameOver") : t("title");
-        document.getElementById("overlay-desc").textContent = t("desc");
-        document.getElementById("start-btn").textContent = state.score > 0 ? t("retry") : t("start");
+        document.getElementById("overlay-title").textContent = state.running ? tr("gameOver") : tr("title");
+        document.getElementById("overlay-desc").textContent = tr("desc");
+        document.getElementById("start-btn").textContent = state.score > 0 ? tr("retry") : tr("start");
       }
 
-      document.getElementById("shop-title").textContent = t("shopTitle");
-      document.getElementById("item-shield-label").textContent = t("shieldItem");
-      document.getElementById("item-rapid-label").textContent = t("rapidItem");
-      document.getElementById("buy-shield-btn").textContent = state.hasShield ? t("owned") : t("buy");
-      document.getElementById("buy-rapid-btn").textContent = state.rapidFire ? t("owned") : t("buy");
-      document.getElementById("close-shop-btn").textContent = t("close");
-
-      document.getElementById("google-modal-title").textContent = t("googleModalTitle");
-      document.getElementById("google-modal-desc").textContent = t("googleModalDesc");
-      document.getElementById("local-account-sync-btn").textContent = t("localSync");
-      document.getElementById("logout-google-btn").textContent = t("logout");
-      document.getElementById("logout-google-btn").style.display = state.accountEmail ? "block" : "none";
-      document.getElementById("close-google-btn").textContent = t("close");
+      document.getElementById("shop-title").textContent = tr("shopTitle");
+      document.getElementById("item-shield-label").textContent = tr("shieldItem");
+      document.getElementById("item-rapid-label").textContent = tr("rapidItem");
+      document.getElementById("buy-shield-btn").textContent = state.hasShield ? tr("owned") : tr("buy");
+      document.getElementById("buy-rapid-btn").textContent = state.rapidFire ? tr("owned") : tr("buy");
+      document.getElementById("close-shop-btn").textContent = tr("close");
 
       document.getElementById("coins-val").textContent = state.coins;
       document.getElementById("level-val").textContent = state.level;
@@ -584,17 +283,18 @@
       state.playerX = canvas.width / 2;
       state.blocks = [];
       state.bullets = [];
-      state.coinDrops = [];
+      state.coinsList = [];
+      state.boss = null;
+      state.spawnedBoss500 = false;
+      state.spawnedBoss1000 = false;
       document.getElementById("overlay").classList.add("hidden");
       updateUI();
     }
 
     function endGame() {
       state.running = false;
-      if (Math.floor(state.score) > state.best) {
-        state.best = Math.floor(state.score);
-      }
-      saveLocalProgress();
+      if (Math.floor(state.score) > state.best) state.best = Math.floor(state.score);
+      saveState();
       document.getElementById("overlay").classList.remove("hidden");
       updateUI();
     }
@@ -602,50 +302,63 @@
     function shoot() {
       if (!state.running || state.paused) return;
       const now = performance.now();
-      const cooldown = state.rapidFire ? 140 : 280;
-      if (now - state.lastShot < cooldown) return;
+      const cd = state.rapidFire ? 140 : 270;
+      if (now - state.lastShot < cd) return;
       state.lastShot = now;
-      state.bullets.push({ x: state.playerX, y: state.playerY - 14, vy: -8 });
+      state.bullets.push({ x: state.playerX, y: state.playerY - 14, vy: -8.5 });
     }
 
     function spawnBlock() {
-      const speedMap = { easy: 2.6, norm: 3.8, hard: 5.2 };
-      const baseSpeed = speedMap[state.diff] || 3.0;
+      const base = state.diff === "hard" ? 5.0 : state.diff === "norm" ? 3.7 : 2.6;
       const w = 36 + Math.random() * 44;
       state.blocks.push({
         x: Math.random() * (canvas.width - w),
-        y: -30,
-        w,
-        h: 26,
-        vy: baseSpeed + state.level * 0.18,
-        hp: 1
+        y: -30, w, h: 26,
+        vy: base + state.level * 0.16
       });
+    }
+
+    function spawnBoss(tier) {
+      state.boss = {
+        tier,
+        x: canvas.width / 2 - 70,
+        y: 55,
+        w: 140,
+        h: 44,
+        vx: tier === 1000 ? 3.6 : 2.4,
+        hp: tier === 1000 ? 45 : 25,
+        maxHp: tier === 1000 ? 45 : 25
+      };
     }
 
     function step(now) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Гравець
       if (state.running && !state.paused) {
-        const speed = 6.5;
-        if (state.moveLeft) state.playerX -= speed;
-        if (state.moveRight) state.playerX += speed;
+        if (state.moveLeft) state.playerX -= 6.5;
+        if (state.moveRight) state.playerX += 6.5;
         state.playerX = Math.max(22, Math.min(canvas.width - 22, state.playerX));
 
-        const spawnInterval = state.diff === "hard" ? 560 : state.diff === "norm" ? 760 : 980;
-        if (now - state.lastSpawn > spawnInterval) {
+        state.score += 0.12;
+        const nextLevel = Math.floor(state.score / 120) + 1;
+        if (nextLevel > state.level) state.level = nextLevel;
+
+        if (!state.spawnedBoss500 && state.score >= 500 && !state.boss) {
+          state.spawnedBoss500 = true;
+          spawnBoss(500);
+        } else if (!state.spawnedBoss1000 && state.score >= 1000 && !state.boss) {
+          state.spawnedBoss1000 = true;
+          spawnBoss(1000);
+        }
+
+        const interval = state.diff === "hard" ? 560 : state.diff === "norm" ? 760 : 960;
+        if (now - state.lastSpawn > interval) {
           state.lastSpawn = now;
           spawnBlock();
         }
-
-        state.score += 0.08;
-        const nextLevel = Math.floor(state.score / 120) + 1;
-        if (nextLevel > state.level) {
-          state.level = nextLevel;
-        }
       }
 
-      // Малюємо гравця
+      // Гравець
       ctx.save();
       ctx.fillStyle = "#38f2ff";
       ctx.shadowColor = "#38f2ff";
@@ -674,72 +387,97 @@
         if (b.y < -20) state.bullets.splice(i, 1);
       }
 
-      // Блоки
       const mult = Math.pow(2, Math.floor((state.level - 1) / 5));
+
+      // Бос
+      if (state.boss) {
+        const boss = state.boss;
+        if (state.running && !state.paused) {
+          boss.x += boss.vx;
+          if (boss.x <= 10 || boss.x + boss.w >= canvas.width - 10) boss.vx *= -1;
+        }
+        ctx.fillStyle = boss.tier === 1000 ? "#b5179e" : "#ff9f1c";
+        ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${boss.tier === 1000 ? tr("boss1000") : tr("boss500")} (${boss.hp})`, boss.x + boss.w / 2, boss.y + 27);
+
+        for (let j = state.bullets.length - 1; j >= 0; j--) {
+          const b = state.bullets[j];
+          if (b.x > boss.x && b.x < boss.x + boss.w && b.y > boss.y && b.y < boss.y + boss.h) {
+            state.bullets.splice(j, 1);
+            boss.hp -= 1;
+            if (boss.hp <= 0) {
+              state.coins += (boss.tier === 1000 ? 40 : 20) * mult;
+              state.score += boss.tier === 1000 ? 150 : 80;
+              state.boss = null;
+              saveState();
+              break;
+            }
+          }
+        }
+      }
+
+      // Блоки
       for (let i = state.blocks.length - 1; i >= 0; i--) {
         const blk = state.blocks[i];
         if (state.running && !state.paused) blk.y += blk.vy;
-
         ctx.fillStyle = "#ff4d79";
         ctx.fillRect(blk.x, blk.y, blk.w, blk.h);
 
-        // Влучання кулею
-        let destroyed = false;
+        let hit = false;
         for (let j = state.bullets.length - 1; j >= 0; j--) {
           const b = state.bullets[j];
           if (b.x > blk.x && b.x < blk.x + blk.w && b.y > blk.y && b.y < blk.y + blk.h) {
             state.bullets.splice(j, 1);
             state.coins += 1 * mult;
             state.score += 15;
-            destroyed = true;
+            hit = true;
             break;
           }
         }
-        if (destroyed) {
+        if (hit) {
           state.blocks.splice(i, 1);
-          saveLocalProgress();
-          updateUI();
+          saveState();
           continue;
         }
 
-        // Зіткнення з гравцем
         if (
-          state.running &&
-          !state.paused &&
+          state.running && !state.paused &&
           Math.abs(state.playerX - (blk.x + blk.w / 2)) < blk.w / 2 + 14 &&
           Math.abs(state.playerY - (blk.y + blk.h / 2)) < blk.h / 2 + 14
         ) {
           state.blocks.splice(i, 1);
           if (state.hasShield) {
             state.hasShield = false;
-            saveLocalProgress();
-            updateUI();
+            saveState();
           } else {
             endGame();
           }
           continue;
         }
-
-        if (blk.y > canvas.height + 40) {
-          state.blocks.splice(i, 1);
-        }
+        if (blk.y > canvas.height + 40) state.blocks.splice(i, 1);
       }
+
+      // Очки зверху ліворуч
+      ctx.fillStyle = "#8be9fd";
+      ctx.font = "bold 15px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${state.lang === "en" ? "Score" : "Очки"}: ${Math.floor(state.score)}`, 14, 24);
 
       updateUI();
       requestAnimationFrame(step);
     }
 
-    // Події керування та інтерфейсу
     document.getElementById("start-btn").addEventListener("click", startGame);
     document.getElementById("pause-btn").addEventListener("click", () => {
-      if (!state.running) return;
-      state.paused = !state.paused;
+      if (state.running) state.paused = !state.paused;
     });
     document.getElementById("sound-btn").addEventListener("click", (e) => {
       state.soundOn = !state.soundOn;
       e.target.textContent = state.soundOn ? "🔊" : "🔇";
     });
-
     document.querySelectorAll("[data-diff]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-diff]").forEach((b) => b.classList.remove("active"));
@@ -747,9 +485,8 @@
         state.diff = btn.dataset.diff;
       });
     });
-
-    document.getElementById("lang-uk").addEventListener("click", () => setLanguage("uk"));
-    document.getElementById("lang-en").addEventListener("click", () => setLanguage("en"));
+    document.getElementById("lang-uk").addEventListener("click", () => setLang("uk"));
+    document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
 
     canvas.addEventListener("pointerdown", shoot);
     document.getElementById("left-btn").addEventListener("pointerdown", () => (state.moveLeft = true));
@@ -769,7 +506,6 @@
       if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") state.moveRight = false;
     });
 
-    // Магазин
     const shopModal = document.getElementById("shop-modal");
     document.getElementById("shop-btn").addEventListener("click", () => {
       state.paused = true;
@@ -782,44 +518,16 @@
     });
     document.getElementById("buy-shield-btn").addEventListener("click", () => {
       if (!state.hasShield && state.coins >= 50) {
-        state.coins -= 50;
-        state.hasShield = true;
-        saveLocalProgress();
-        updateUI();
+        state.coins -= 50; state.hasShield = true; saveState(); updateUI();
       }
     });
     document.getElementById("buy-rapid-btn").addEventListener("click", () => {
       if (!state.rapidFire && state.coins >= 80) {
-        state.coins -= 80;
-        state.rapidFire = true;
-        saveLocalProgress();
-        updateUI();
+        state.coins -= 80; state.rapidFire = true; saveState(); updateUI();
       }
     });
 
-    // Google Акаунт
-    const googleModal = document.getElementById("google-modal");
-    document.getElementById("google-btn").addEventListener("click", () => {
-      state.paused = true;
-      googleModal.classList.add("open");
-      updateUI();
-      initGoogleSignIn();
-    });
-    document.getElementById("close-google-btn").addEventListener("click", () => {
-      googleModal.classList.remove("open");
-      state.paused = false;
-    });
-    document.getElementById("local-account-sync-btn").addEventListener("click", () => {
-      saveLocalProgress();
-      updateUI();
-    });
-    document.getElementById("logout-google-btn").addEventListener("click", () => {
-      state.accountEmail = "";
-      localStorage.removeItem("nd_google_user");
-      updateUI();
-    });
-
-    setLanguage(state.lang);
+    setLang(state.lang);
     requestAnimationFrame(step);
   </script>
 </body>
